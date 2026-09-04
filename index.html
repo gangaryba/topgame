@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Games</title>
+<meta name="description" content="Two self-contained browser games, built from scratch.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{ --cyan:#4ce0d8; --violet:#a06bff; --text:#e7eefb; --text-dim:#8fa0c2; --line:#26355a; --surface:#121a2b; --bg:#0a0e16; }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; min-height:100vh; color:var(--text); font-family:'Manrope',ui-sans-serif,system-ui,sans-serif;
+    background:
+      radial-gradient(ellipse 900px 500px at 15% -10%, #16233f 0%, transparent 60%),
+      radial-gradient(ellipse 700px 500px at 100% 0%, #1a1230 0%, transparent 55%),
+      var(--bg);
+    padding:64px 24px;
+  }
+  .wrap{max-width:880px; margin:0 auto;}
+  .eyebrow{font-family:'JetBrains Mono',monospace; color:var(--cyan); letter-spacing:.3em; font-size:.72rem; text-transform:uppercase; margin-bottom:14px;}
+  h1{font-family:'JetBrains Mono',monospace; font-weight:800; font-size:clamp(2.4rem,6vw,3.6rem); margin:0 0 12px; letter-spacing:-.01em;}
+  p.tag{color:var(--text-dim); max-width:62ch; line-height:1.6; margin:0 0 40px;}
+  .grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:20px;}
+  a.card{display:block; text-decoration:none; color:inherit; background:linear-gradient(180deg,var(--surface),#0d1220); border:1px solid var(--line); border-radius:16px; padding:24px; transition:transform .15s,border-color .15s;}
+  a.card:hover{transform:translateY(-2px); border-color:var(--cyan);}
+  .cardtag{font-family:'JetBrains Mono',monospace; font-size:.68rem; letter-spacing:.1em; text-transform:uppercase; margin-bottom:8px;}
+  .cardname{font-family:'JetBrains Mono',monospace; font-weight:800; font-size:1.6rem; margin-bottom:10px;}
+  .carddesc{color:var(--text-dim); font-size:.9rem; line-height:1.55; margin:0 0 18px;}
+  .play{font-family:'JetBrains Mono',monospace; font-weight:700; font-size:.8rem; letter-spacing:.04em; text-transform:uppercase;}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="eyebrow">Built by Claude</div>
+    <h1>Games</h1>
+    <p class="tag">Two self-contained browser games, built from scratch — no engine, no asset pipeline, no dependencies beyond what loads over HTTPS.</p>
+    <div class="grid">
+      <a class="card" href="/overclock/">
+        <div class="cardtag" style="color:#4ce0d8;">Roguelike deckbuilder</div>
+        <div class="cardname">Overclock</div>
+        <p class="carddesc">Place circuit chips on a grid to chain, multiply, and overload your way past an exponentially rising Firewall. A daily seeded challenge shares a live leaderboard.</p>
+        <span class="play" style="color:#4ce0d8;">Play →</span>
+      </a>
+      <a class="card" href="/gridlock/">
+        <div class="cardtag" style="color:#33e0ff;">Open-world sandbox</div>
+        <div class="cardname">Gridlock</div>
+        <p class="carddesc">A low-poly night city, wide open. Drive fast, get out and fight, cause enough chaos and the cops will come looking. Endless jobs keep pinging your radar.</p>
+        <span class="play" style="color:#33e0ff;">Play →</span>
+      </a>
+    </div>
+  </div>
+</body>
+</html>

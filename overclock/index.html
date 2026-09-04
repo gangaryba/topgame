@@ -1,0 +1,1646 @@
+<title>Overclock</title>
+<meta name="color-scheme" content="dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg: #0a0e16;
+  --bg-grid: #0d1220;
+  --surface: #121a2b;
+  --surface-2: #1a2438;
+  --surface-3: #223052;
+  --line: #26355a;
+  --line-soft: #1c2846;
+  --text: #e7eefb;
+  --text-dim: #8fa0c2;
+  --text-faint: #5c6c8e;
+  --cyan: #4ce0d8;
+  --cyan-dim: #2a7a78;
+  --magenta: #ff5fa8;
+  --magenta-dim: #7a2f57;
+  --amber: #ffb648;
+  --amber-dim: #8a6427;
+  --violet: #b085ff;
+  --danger: #ff5c6a;
+  --success: #6bffb0;
+  --font-display: 'JetBrains Mono', ui-monospace, 'SF Mono', Consolas, monospace;
+  --font-body: 'Manrope', system-ui, sans-serif;
+}
+
+*{box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  margin:0;
+  background:
+    radial-gradient(ellipse 900px 500px at 15% -10%, #16233f 0%, transparent 60%),
+    radial-gradient(ellipse 700px 500px at 100% 0%, #1a1230 0%, transparent 55%),
+    var(--bg);
+  color:var(--text);
+  font-family:var(--font-body);
+  overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+[hidden]{display:none!important;}
+button{font-family:inherit;}
+::selection{background:var(--cyan-dim);color:#fff;}
+::-webkit-scrollbar{width:8px;height:8px;}
+::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px;}
+
+#app{
+  position:relative;
+  height:100vh;
+  width:100vw;
+  display:flex;
+  flex-direction:column;
+}
+
+.mono{font-family:var(--font-display);font-variant-numeric:tabular-nums;}
+
+/* ---------- generic overlay ---------- */
+.overlay{
+  position:fixed; inset:0; z-index:50;
+  display:flex; align-items:center; justify-content:center;
+  background:rgba(5,7,13,0.78);
+  backdrop-filter:blur(6px);
+  padding:24px;
+  animation:fadeIn .25s ease;
+}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.panel{
+  background:linear-gradient(180deg,var(--surface),var(--bg-grid));
+  border:1px solid var(--line);
+  border-radius:16px;
+  box-shadow:0 20px 60px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.03);
+  max-height:92vh;
+  overflow:auto;
+  display:flex;
+  flex-direction:column;
+}
+.panel-head{
+  padding:20px 26px 14px;
+  border-bottom:1px solid var(--line-soft);
+  display:flex; align-items:baseline; justify-content:space-between; gap:12px;
+  position:sticky; top:0;
+  background:linear-gradient(180deg,var(--surface),rgba(18,26,43,.96));
+  z-index:2;
+}
+.panel-head h2{margin:0; font-family:var(--font-display); font-size:1.15rem; letter-spacing:.04em; text-transform:uppercase;}
+.panel-body{padding:20px 26px 26px;}
+.close-x{
+  background:none;border:1px solid var(--line);color:var(--text-dim);
+  width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:16px;line-height:1;
+  transition:.15s;
+}
+.close-x:hover{border-color:var(--cyan);color:var(--cyan);}
+
+/* ---------- buttons ---------- */
+.btn{
+  font-family:var(--font-display);
+  font-weight:700;
+  font-size:.82rem;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  border-radius:9px;
+  border:1px solid var(--line);
+  background:var(--surface-2);
+  color:var(--text);
+  padding:11px 18px;
+  cursor:pointer;
+  transition:transform .12s ease, border-color .15s, box-shadow .15s, background .15s;
+  white-space:nowrap;
+}
+.btn:hover:not(:disabled){transform:translateY(-1px); border-color:var(--cyan);}
+.btn:active:not(:disabled){transform:translateY(0);}
+.btn:disabled{opacity:.35; cursor:not-allowed;}
+.btn-primary{background:linear-gradient(180deg,var(--cyan),#28a39c); color:#02201d; border-color:#5ff0e6; box-shadow:0 0 0 rgba(76,224,216,0), 0 4px 20px -4px rgba(76,224,216,.5);}
+.btn-primary:hover:not(:disabled){box-shadow:0 4px 26px -2px rgba(76,224,216,.75);}
+.btn-danger{background:linear-gradient(180deg,#ff7185,var(--danger)); color:#2a0007; border-color:#ff96a3;}
+.btn-ghost{background:transparent;}
+.btn-ghost:hover:not(:disabled){background:var(--surface-2);}
+.btn-block{width:100%;}
+.btn-sm{padding:7px 12px; font-size:.72rem;}
+
+/* ================= MENU ================= */
+#screen-menu{
+  position:relative; z-index:5;
+  flex:1; display:flex; align-items:center; justify-content:center;
+  padding:24px;
+}
+.menu-grid{display:grid; grid-template-columns:1fr; gap:28px; max-width:1080px; width:100%; align-items:center;}
+@media(min-width:920px){.menu-grid{grid-template-columns:1.1fr 1fr;}}
+.brand{text-align:left;}
+.brand .eyebrow{
+  font-family:var(--font-display); color:var(--cyan); letter-spacing:.3em; font-size:.72rem; text-transform:uppercase;
+  display:flex; align-items:center; gap:10px; margin-bottom:14px;
+}
+.brand .eyebrow::before{content:''; width:22px; height:1px; background:var(--cyan);}
+.brand h1{
+  font-family:var(--font-display); font-weight:800; font-size:clamp(3rem,8vw,5.2rem);
+  margin:0 0 6px; letter-spacing:-.01em; line-height:.95;
+  background:linear-gradient(135deg,#fff 10%, var(--cyan) 55%, var(--violet) 100%);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  text-shadow:0 0 60px rgba(76,224,216,.25);
+}
+.brand .tag{color:var(--text-dim); font-size:1.02rem; max-width:46ch; line-height:1.55; margin:0 0 26px;}
+.brand .tag b{color:var(--text); font-weight:700;}
+.menu-actions{display:flex; flex-direction:column; gap:10px; max-width:340px;}
+.menu-actions .btn{padding:14px 20px; font-size:.9rem; display:flex; align-items:center; justify-content:space-between;}
+.menu-actions .btn small{font-family:var(--font-body); text-transform:none; font-weight:500; color:var(--text-dim); letter-spacing:0;}
+.menu-foot{display:flex; gap:16px; margin-top:18px; flex-wrap:wrap;}
+.menu-foot a{color:var(--text-faint); font-size:.78rem; text-decoration:none; cursor:pointer; border-bottom:1px dotted var(--text-faint);}
+.menu-foot a:hover{color:var(--cyan); border-color:var(--cyan);}
+
+.demo-board{
+  background:radial-gradient(circle at 30% 20%, rgba(76,224,216,.08), transparent 60%), var(--surface);
+  border:1px solid var(--line); border-radius:18px; padding:22px;
+  display:grid; grid-template-columns:repeat(5,1fr); gap:8px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04), 0 30px 70px -20px rgba(0,0,0,.6);
+}
+.demo-board .chip{pointer-events:none;}
+
+/* ================= GAME SCREEN ================= */
+#screen-game{flex:1; display:flex; flex-direction:column; min-height:0; position:relative; z-index:5;}
+.topbar{
+  display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+  padding:12px 18px; border-bottom:1px solid var(--line-soft);
+  background:rgba(10,14,22,.5);
+}
+.topbar .title-mini{font-family:var(--font-display); font-weight:800; letter-spacing:.08em; color:var(--cyan); font-size:.85rem; margin-right:6px;}
+.stat{
+  display:flex; flex-direction:column; gap:2px;
+  background:var(--surface); border:1px solid var(--line-soft); border-radius:10px;
+  padding:6px 12px; min-width:74px;
+}
+.stat .k{font-size:.62rem; letter-spacing:.1em; text-transform:uppercase; color:var(--text-faint);}
+.stat .v{font-family:var(--font-display); font-weight:700; font-size:1.02rem;}
+.stat.bits .v{color:var(--amber);}
+.stat.ante .v{color:var(--violet);}
+.meter{flex:1; min-width:160px; display:flex; flex-direction:column; gap:4px; padding:0 6px;}
+.meter .row{display:flex; justify-content:space-between; font-size:.68rem; color:var(--text-dim); font-family:var(--font-display);}
+.meter .row b{color:var(--text);}
+.meter-track{height:9px; border-radius:5px; background:var(--surface-2); border:1px solid var(--line-soft); overflow:hidden;}
+.meter-fill{height:100%; border-radius:5px; background:linear-gradient(90deg,var(--cyan),var(--violet)); width:0%; transition:width .45s cubic-bezier(.2,.9,.3,1); box-shadow:0 0 12px rgba(76,224,216,.5);}
+.meter-fill.over{background:linear-gradient(90deg,var(--success),var(--cyan));}
+.topbar .spacer{flex:1;}
+
+.game-main{flex:1; display:flex; min-height:0; gap:0;}
+.board-wrap{flex:1; display:flex; align-items:center; justify-content:center; padding:18px; min-width:0;}
+.board{
+  display:grid; gap:8px;
+  background:
+    linear-gradient(var(--line-soft) 1px, transparent 1px) 0 0/100% var(--cell),
+    linear-gradient(90deg, var(--line-soft) 1px, transparent 1px) 0 0/var(--cell) 100%,
+    var(--bg-grid);
+  border:1px solid var(--line); border-radius:16px;
+  padding:10px;
+  box-shadow:inset 0 2px 30px rgba(0,0,0,.5), 0 25px 60px -25px rgba(0,0,0,.7);
+}
+.cell{
+  --cell-size:1;
+  width:var(--cell); height:var(--cell);
+  border-radius:9px;
+  border:1px dashed var(--line);
+  background:rgba(255,255,255,.012);
+  display:flex; align-items:center; justify-content:center;
+  position:relative;
+  cursor:pointer;
+  transition:border-color .15s, background .15s;
+}
+.cell.empty:hover{border-color:var(--cyan); background:rgba(76,224,216,.06);}
+.cell.selectable{border-color:var(--cyan); border-style:solid; animation:cellBeckon 1.1s ease-in-out infinite;}
+@keyframes cellBeckon{0%,100%{box-shadow:0 0 0 2px rgba(76,224,216,.15);}50%{box-shadow:0 0 0 4px rgba(76,224,216,.4), 0 0 16px rgba(76,224,216,.35);}}
+.cell.dim{opacity:.35;}
+
+.chip{
+  width:100%; height:100%; border-radius:8px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  font-family:var(--font-display); font-weight:800;
+  user-select:none; cursor:pointer;
+  border:1px solid var(--line);
+  position:relative; overflow:hidden;
+  animation:chipIn .22s cubic-bezier(.2,.9,.3,1.3);
+}
+@keyframes chipIn{from{transform:scale(.5); opacity:0;} to{transform:scale(1); opacity:1;}}
+.chip .val{font-size:1.3rem; line-height:1;}
+.chip .lbl{font-size:.55rem; letter-spacing:.08em; text-transform:uppercase; opacity:.85; margin-top:2px;}
+.chip.selected{outline:2px solid #fff; outline-offset:-2px; box-shadow:0 0 18px rgba(255,255,255,.5); transform:translateY(-4px);}
+.chip.pulse{animation:pulseGlow .5s ease;}
+@keyframes pulseGlow{0%{filter:brightness(1);}40%{filter:brightness(1.7);}100%{filter:brightness(1);}}
+.chip.dud{filter:grayscale(.6) brightness(.6);}
+
+.chip.t-number{background:linear-gradient(160deg,#173049,#0e1c2c); color:#bfeffc; border-color:#2c5a72;}
+.chip.t-mult{background:linear-gradient(160deg,#3a1530,#1c0a1c); color:#ffc3e2; border-color:#7a2f57;}
+.chip.t-chain{background:linear-gradient(160deg,#3a2c10,#241a08); color:#ffdca0; border-color:#8a6427;}
+.chip.t-wild{background:linear-gradient(160deg,#241338,#160b22); color:#dcc4ff; border-color:#5c3b8a;}
+.chip.t-overload{background:linear-gradient(160deg,#3a1010,#220a0a); color:#ffb3ae; border-color:#8a3527;}
+.chip.t-glitch{background:linear-gradient(160deg,#0e2f24,#0a1c17); color:#a6ffe0; border-color:#2f7a5c; animation:chipIn .22s cubic-bezier(.2,.9,.3,1.3), glitchShift 2.6s infinite steps(1);}
+@keyframes glitchShift{0%,92%{transform:translate(0,0);}93%{transform:translate(1px,-1px);}94%{transform:translate(-1px,1px);}95%{transform:translate(0,0);}}
+
+.sidebar{
+  width:260px; flex:none; border-left:1px solid var(--line-soft);
+  padding:16px; display:flex; flex-direction:column; gap:14px; overflow:auto;
+  background:rgba(255,255,255,.008);
+}
+.side-card{background:var(--surface); border:1px solid var(--line-soft); border-radius:12px; padding:12px 14px;}
+.side-card h3{margin:0 0 8px; font-size:.68rem; letter-spacing:.1em; text-transform:uppercase; color:var(--text-faint); font-family:var(--font-display);}
+.legend-row{display:flex; align-items:center; gap:8px; font-size:.76rem; color:var(--text-dim); padding:3px 0;}
+.legend-dot{width:9px;height:9px;border-radius:3px;flex:none;}
+.log{display:flex; flex-direction:column; gap:6px; font-size:.76rem; color:var(--text-dim); max-height:160px; overflow:auto;}
+.log div{border-left:2px solid var(--line); padding-left:8px;}
+.log div.hit{border-color:var(--cyan); color:var(--text);}
+.log div.warn{border-color:var(--danger); color:#ffb3b3;}
+.log div.good{border-color:var(--success); color:#c8ffe4;}
+
+.hint-bar{
+  margin:0 18px; padding:8px 14px; border-radius:10px 10px 0 0;
+  background:linear-gradient(90deg, rgba(76,224,216,.14), rgba(176,133,255,.1));
+  border:1px solid var(--cyan-dim); border-bottom:none;
+  display:flex; align-items:center; gap:10px;
+  font-family:var(--font-display); font-size:.78rem; color:var(--cyan);
+  animation:hintPulse 2.2s ease-in-out infinite;
+}
+.hint-arrow{animation:hintArrow 1.1s ease-in-out infinite; display:inline-block;}
+@keyframes hintArrow{0%,100%{transform:translateX(0);}50%{transform:translateX(4px);}}
+@keyframes hintPulse{0%,100%{box-shadow:0 0 0 rgba(76,224,216,0);}50%{box-shadow:0 0 22px -4px rgba(76,224,216,.45);}}
+.hint-dismiss{
+  margin-left:auto; background:none; border:none; color:var(--text-faint); cursor:pointer;
+  font-size:13px; padding:2px 6px; border-radius:6px;
+}
+.hint-dismiss:hover{color:var(--cyan); background:rgba(76,224,216,.1);}
+
+.hand-tray{
+  border-top:1px solid var(--line-soft);
+  padding:12px 18px 16px;
+  display:flex; align-items:flex-end; gap:16px;
+  background:linear-gradient(180deg, rgba(10,14,22,0), rgba(10,14,22,.6));
+}
+.hand-cards{flex:1; display:flex; gap:10px; overflow-x:auto; padding:6px 2px 2px; min-height:104px;}
+.hand-actions{display:flex; gap:8px; flex:none;}
+.hand-slot{width:84px; height:104px; flex:none;}
+.hand-slot .chip{cursor:grab;}
+.hand-empty-note{color:var(--text-faint); font-size:.8rem; align-self:center; padding:0 8px;}
+
+/* ================= SHOP ================= */
+.shop-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:14px; margin-bottom:18px;}
+.shop-card{
+  background:var(--surface-2); border:1px solid var(--line); border-radius:13px; padding:14px;
+  display:flex; flex-direction:column; gap:8px; align-items:center; text-align:center;
+  transition:.15s;
+}
+.shop-card:hover{border-color:var(--cyan);}
+.shop-card .chip{width:64px;height:64px; margin:0 auto;}
+.shop-card .name{font-family:var(--font-display); font-weight:700; font-size:.82rem;}
+.shop-card .desc{font-size:.72rem; color:var(--text-dim); line-height:1.4; min-height:32px;}
+.shop-card .rarity{font-size:.6rem; letter-spacing:.1em; text-transform:uppercase; padding:2px 8px; border-radius:20px; border:1px solid var(--line);}
+.rarity-common{color:var(--text-dim);}
+.rarity-uncommon{color:var(--cyan); border-color:var(--cyan-dim);}
+.rarity-rare{color:var(--amber); border-color:var(--amber-dim);}
+.shop-services{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-bottom:18px;}
+.service-card{background:var(--surface); border:1px solid var(--line-soft); border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:8px;}
+.service-card h4{margin:0; font-family:var(--font-display); font-size:.78rem; letter-spacing:.05em; text-transform:uppercase;}
+.service-card p{margin:0; font-size:.74rem; color:var(--text-dim); line-height:1.4;}
+.mini-deck{display:flex; flex-wrap:wrap; gap:6px; max-height:120px; overflow:auto; padding:4px;}
+.mini-chip{width:44px;height:44px; border-radius:6px; font-size:.85rem;}
+.mini-chip .lbl{display:none;}
+
+/* ================= RESULTS ================= */
+.results-hero{text-align:center; padding:6px 0 10px;}
+.results-hero .big{font-family:var(--font-display); font-weight:800; font-size:2.4rem; letter-spacing:-.02em;}
+.results-hero .sub{color:var(--text-dim); margin-top:4px;}
+.results-stats{display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin:18px 0;}
+@media(min-width:520px){.results-stats{grid-template-columns:repeat(4,1fr);}}
+.results-stats .stat{width:auto;}
+
+/* ================= LEADERBOARD ================= */
+.lb-tabs{display:flex; gap:8px; margin-bottom:14px;}
+.lb-table{width:100%; border-collapse:collapse; font-size:.85rem;}
+.lb-table th{text-align:left; font-family:var(--font-display); font-size:.65rem; letter-spacing:.08em; text-transform:uppercase; color:var(--text-faint); padding:6px 10px; border-bottom:1px solid var(--line-soft);}
+.lb-table td{padding:8px 10px; border-bottom:1px solid var(--line-soft); font-family:var(--font-display);}
+.lb-table tr:hover td{background:rgba(255,255,255,.02);}
+.lb-table td.rank{color:var(--text-faint); width:36px;}
+.lb-table td.score{color:var(--amber); font-weight:700;}
+.lb-empty{color:var(--text-faint); padding:20px; text-align:center; font-size:.85rem;}
+
+/* ================= LAB ================= */
+.lab-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:14px;}
+.lab-card{background:var(--surface-2); border:1px solid var(--line); border-radius:13px; padding:16px; display:flex; flex-direction:column; gap:10px;}
+.lab-card h4{margin:0; font-family:var(--font-display); font-size:.85rem;}
+.lab-card p{margin:0; font-size:.78rem; color:var(--text-dim); line-height:1.4; flex:1;}
+.lab-card.owned{border-color:var(--success);}
+.lab-card .cost{color:var(--amber); font-family:var(--font-display); font-weight:700; font-size:.85rem;}
+
+/* ================= TUTORIAL ================= */
+.tut-steps{list-style:none; margin:0 0 4px; padding:0; display:flex; flex-direction:column; gap:14px;}
+.tut-steps li{display:flex; align-items:flex-start; gap:12px; font-size:.9rem; line-height:1.5; color:var(--text-dim);}
+.tut-steps li b{color:var(--text);}
+.tut-num{
+  flex:none; width:26px; height:26px; border-radius:50%;
+  background:linear-gradient(160deg,var(--cyan),var(--violet)); color:#04141a;
+  display:flex; align-items:center; justify-content:center;
+  font-family:var(--font-display); font-weight:800; font-size:.82rem;
+}
+
+/* ================= SETUP ================= */
+.setup-row{display:flex; flex-direction:column; gap:8px; margin-bottom:18px;}
+.setup-row label{font-size:.68rem; letter-spacing:.08em; text-transform:uppercase; color:var(--text-faint); font-family:var(--font-display);}
+.pill-group{display:flex; gap:8px; flex-wrap:wrap;}
+.pill{
+  padding:9px 16px; border-radius:20px; border:1px solid var(--line); background:var(--surface-2);
+  cursor:pointer; font-size:.8rem; color:var(--text-dim); transition:.15s;
+}
+.pill.active{border-color:var(--cyan); color:var(--cyan); background:rgba(76,224,216,.08); box-shadow:0 0 0 1px var(--cyan) inset;}
+.pill.locked{opacity:.4; cursor:not-allowed;}
+.name-input{
+  background:var(--surface-2); border:1px solid var(--line); color:var(--text); border-radius:8px;
+  padding:10px 12px; font-family:var(--font-body); font-size:.9rem; width:100%; max-width:280px;
+}
+.name-input:focus{outline:none; border-color:var(--cyan);}
+
+/* screenshake + flashes */
+.shake{animation:shake .4s;}
+@keyframes shake{
+  10%,90%{transform:translate3d(-1px,0,0);}
+  20%,80%{transform:translate3d(2px,0,0);}
+  30%,50%,70%{transform:translate3d(-4px,0,0);}
+  40%,60%{transform:translate3d(4px,0,0);}
+}
+.flash{position:fixed; inset:0; z-index:200; pointer-events:none; opacity:0;}
+.flash.go{animation:flashOn .5s ease;}
+@keyframes flashOn{0%{opacity:.55;}100%{opacity:0;}}
+.flash-win{background:radial-gradient(circle,rgba(107,255,176,.5),transparent 70%);}
+.flash-lose{background:radial-gradient(circle,rgba(255,92,106,.5),transparent 70%);}
+
+.particle{position:fixed; z-index:150; pointer-events:none; border-radius:50%; will-change:transform,opacity;}
+
+.toast-wrap{position:fixed; bottom:18px; left:50%; transform:translateX(-50%); z-index:120; display:flex; flex-direction:column; gap:6px; align-items:center;}
+.toast{
+  background:var(--surface); border:1px solid var(--line); padding:9px 16px; border-radius:10px;
+  font-size:.8rem; box-shadow:0 10px 30px rgba(0,0,0,.4); animation:toastIn .2s ease;
+}
+@keyframes toastIn{from{opacity:0; transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+.footer-credit{position:fixed; bottom:8px; right:12px; font-size:.65rem; color:var(--text-faint); z-index:2; font-family:var(--font-display); letter-spacing:.05em;}
+
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.001ms !important; transition-duration:.001ms !important;}
+}
+</style>
+
+<div id="app">
+
+  <!-- ============ MENU ============ -->
+  <section id="screen-menu">
+    <div class="menu-grid">
+      <div class="brand">
+        <div class="eyebrow">Signal Breach Protocol</div>
+        <h1>OVERCLOCK</h1>
+        <p class="tag">Draw circuit chips. Place them on the grid. Chain, multiply and overload your way past an exponentially climbing <b>Firewall</b> — one bad ante ends the run. A roguelike scoring puzzle you can finish in ten minutes, and never finish mastering.</p>
+        <div class="menu-actions">
+          <button class="btn btn-primary" id="btn-new-run">New Run <small>build a deck, breach the core</small></button>
+          <button class="btn" id="btn-daily">Daily Challenge <small id="daily-date-label">same seed, everyone</small></button>
+          <button class="btn" id="btn-lab">The Lab <small id="lab-cores-label">spend Cores on unlocks</small></button>
+          <button class="btn" id="btn-leaderboard">Leaderboard <small>global daily standings</small></button>
+        </div>
+        <div class="menu-foot">
+          <a id="btn-howto">How to play</a>
+          <a id="btn-reset-meta">Reset local progress</a>
+        </div>
+      </div>
+      <div class="demo-board" id="demo-board"></div>
+    </div>
+  </section>
+
+  <!-- ============ FIRST-RUN TUTORIAL ============ -->
+  <div class="overlay" id="modal-tutorial" hidden>
+    <div class="panel" style="max-width:460px;width:100%;">
+      <div class="panel-body" style="padding-top:26px;">
+        <div style="font-family:var(--font-display); color:var(--cyan); letter-spacing:.15em; font-size:.68rem; text-transform:uppercase; margin-bottom:6px;">Quick Start</div>
+        <h2 style="margin:0 0 16px; font-family:var(--font-display); font-size:1.3rem;">Three moves, that's it</h2>
+        <ol class="tut-steps">
+          <li><span class="tut-num">1</span><div><b>Tap a chip</b> in your hand tray at the bottom.</div></li>
+          <li><span class="tut-num">2</span><div><b>Tap an empty cell</b> on the grid — the chip drops there.</div></li>
+          <li><span class="tut-num">3</span><div>Place your whole hand, then hit <b>Execute ▶</b> to score against the Firewall.</div></li>
+        </ol>
+        <p style="color:var(--text-dim); font-size:.82rem; line-height:1.5; margin:14px 0 20px;">Tip: Chain, Wild and Mult chips get stronger when placed <i>next to</i> other chips — clumping combos beats spreading out.</p>
+        <button class="btn btn-primary btn-block" id="btn-tutorial-go">Got it — breach the firewall →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SETUP ============ -->
+  <div class="overlay" id="modal-setup" hidden>
+    <div class="panel" style="max-width:520px;width:100%;">
+      <div class="panel-head"><h2 id="setup-title">New Run</h2><button class="close-x" data-close="modal-setup">✕</button></div>
+      <div class="panel-body">
+        <div class="setup-row">
+          <label>Board size</label>
+          <div class="pill-group" id="setup-board"></div>
+        </div>
+        <div class="setup-row">
+          <label>Starting deck</label>
+          <div class="pill-group" id="setup-deck"></div>
+        </div>
+        <div class="setup-row" id="setup-name-row">
+          <label>Callsign (shown on leaderboards)</label>
+          <input class="name-input" id="setup-name" maxlength="16" placeholder="ANON">
+        </div>
+        <button class="btn btn-primary btn-block" id="btn-begin">Begin Run →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ GAME ============ -->
+  <section id="screen-game" hidden>
+    <div class="topbar">
+      <div class="title-mini">OVERCLOCK</div>
+      <div class="stat ante"><span class="k">Ante</span><span class="v mono" id="hud-ante">1/12</span></div>
+      <div class="stat bits"><span class="k">Bits</span><span class="v mono" id="hud-bits">0</span></div>
+      <div class="stat"><span class="k">Discards</span><span class="v mono" id="hud-discards">2</span></div>
+      <div class="meter">
+        <div class="row"><span>LIVE SCORE</span><b class="mono" id="hud-live-score">0</b><span>FIREWALL <b class="mono" id="hud-target">20</b></span></div>
+        <div class="meter-track"><div class="meter-fill" id="hud-meter"></div></div>
+      </div>
+      <div class="spacer"></div>
+      <button class="btn btn-sm" id="btn-quit">Quit</button>
+    </div>
+    <div class="game-main">
+      <div class="board-wrap"><div class="board" id="board"></div></div>
+      <aside class="sidebar">
+        <div class="side-card">
+          <h3>Chip Key</h3>
+          <div id="legend"></div>
+        </div>
+        <div class="side-card" style="flex:1; display:flex; flex-direction:column; min-height:0;">
+          <h3>Signal Log</h3>
+          <div class="log" id="log"></div>
+        </div>
+      </aside>
+    </div>
+    <div class="hint-bar" id="hint-bar" hidden>
+      <span class="hint-arrow">➜</span>
+      <span id="hint-text"></span>
+      <button class="hint-dismiss" id="hint-dismiss" title="Hide tips">✕</button>
+    </div>
+    <div class="hand-tray">
+      <div class="hand-cards" id="hand"></div>
+      <div class="hand-actions">
+        <button class="btn btn-danger btn-sm" id="btn-discard" disabled>Discard</button>
+        <button class="btn btn-primary" id="btn-execute" disabled>Execute ▶</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SHOP ============ -->
+  <div class="overlay" id="screen-shop" hidden>
+    <div class="panel" style="max-width:880px;width:100%;">
+      <div class="panel-head">
+        <h2>Black Market — Ante <span id="shop-ante"></span> Cleared</h2>
+        <div class="stat bits" style="width:auto;"><span class="k">Bits</span><span class="v mono" id="shop-bits">0</span></div>
+      </div>
+      <div class="panel-body">
+        <h3 style="font-family:var(--font-display); font-size:.72rem; letter-spacing:.1em; color:var(--text-faint); text-transform:uppercase; margin:0 0 10px;">New Chips</h3>
+        <div class="shop-grid" id="shop-grid"></div>
+        <h3 style="font-family:var(--font-display); font-size:.72rem; letter-spacing:.1em; color:var(--text-faint); text-transform:uppercase; margin:16px 0 10px;">Services</h3>
+        <div class="shop-services">
+          <div class="service-card">
+            <h4>Reroll Offers</h4>
+            <p>Refresh the four chips above.</p>
+            <button class="btn btn-sm" id="btn-reroll">Reroll — <span id="reroll-cost">2</span> Bits</button>
+          </div>
+          <div class="service-card">
+            <h4>Upgrade a Chip</h4>
+            <p>Boost one chip in your deck permanently. Max level 3.</p>
+            <button class="btn btn-sm" id="btn-open-upgrade">Choose Chip…</button>
+          </div>
+          <div class="service-card">
+            <h4>Remove a Chip</h4>
+            <p>Thin your deck — 5 Bits. Keeps your draws sharp late-run.</p>
+            <button class="btn btn-sm" id="btn-open-remove">Choose Chip…</button>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-block" id="btn-shop-continue" style="margin-top:6px;">Continue to Ante <span id="shop-next-ante"></span> →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ DECK PICKER (upgrade/remove) ============ -->
+  <div class="overlay" id="modal-deckpick" hidden>
+    <div class="panel" style="max-width:520px;width:100%;">
+      <div class="panel-head"><h2 id="deckpick-title">Choose a Chip</h2><button class="close-x" data-close="modal-deckpick">✕</button></div>
+      <div class="panel-body">
+        <div class="mini-deck" id="deckpick-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ MILESTONE REWARD ============ -->
+  <div class="overlay" id="modal-milestone" hidden>
+    <div class="panel" style="max-width:640px;width:100%;">
+      <div class="panel-head"><h2>Core Fragment Found</h2></div>
+      <div class="panel-body">
+        <p style="color:var(--text-dim); margin-top:0;">You cracked a deep node. Choose one experimental chip to keep — free.</p>
+        <div class="shop-grid" id="milestone-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ RESULTS ============ -->
+  <div class="overlay" id="screen-results" hidden>
+    <div class="panel" style="max-width:560px;width:100%;">
+      <div class="panel-body">
+        <div class="results-hero">
+          <div class="big" id="results-title">CONNECTION LOST</div>
+          <div class="sub" id="results-sub">The firewall held.</div>
+        </div>
+        <div class="results-stats">
+          <div class="stat"><span class="k">Ante Reached</span><span class="v mono" id="res-ante">1</span></div>
+          <div class="stat"><span class="k">Final Score</span><span class="v mono" id="res-score">0</span></div>
+          <div class="stat"><span class="k">Best Combo</span><span class="v mono" id="res-combo">0</span></div>
+          <div class="stat"><span class="k">Cores Earned</span><span class="v mono" id="res-cores">0</span></div>
+        </div>
+        <div id="results-submit" hidden style="margin-bottom:14px;">
+          <input class="name-input" id="results-name" maxlength="16" placeholder="ANON" style="margin-bottom:8px;">
+          <button class="btn btn-primary btn-block" id="btn-submit-score">Submit to Daily Leaderboard</button>
+        </div>
+        <div style="display:flex; gap:10px;">
+          <button class="btn btn-block" id="btn-results-menu">Menu</button>
+          <button class="btn btn-primary btn-block" id="btn-results-retry">Play Again</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ LEADERBOARD ============ -->
+  <div class="overlay" id="modal-leaderboard" hidden>
+    <div class="panel" style="max-width:520px; width:100%;">
+      <div class="panel-head"><h2>Leaderboard</h2><button class="close-x" data-close="modal-leaderboard">✕</button></div>
+      <div class="panel-body">
+        <div class="lb-tabs">
+          <button class="pill active" data-lbtab="daily">Today's Challenge</button>
+          <button class="pill" data-lbtab="alltime">All-Time</button>
+        </div>
+        <div id="lb-content"><div class="lb-empty">Loading…</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ LAB ============ -->
+  <div class="overlay" id="modal-lab" hidden>
+    <div class="panel" style="max-width:760px; width:100%;">
+      <div class="panel-head">
+        <h2>The Lab</h2>
+        <div class="stat" style="width:auto;"><span class="k">Cores</span><span class="v mono" id="lab-cores">0</span></div>
+      </div>
+      <div class="panel-body">
+        <p style="color:var(--text-dim); margin-top:0;">Cores persist between runs, earned from ante depth and score. Spend them on permanent unlocks.</p>
+        <div class="lab-grid" id="lab-grid"></div>
+        <button class="close-x" data-close="modal-lab" style="display:none;"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ HOW TO PLAY ============ -->
+  <div class="overlay" id="modal-howto" hidden>
+    <div class="panel" style="max-width:640px; width:100%;">
+      <div class="panel-head"><h2>How To Play</h2><button class="close-x" data-close="modal-howto">✕</button></div>
+      <div class="panel-body" style="font-size:.9rem; line-height:1.7; color:var(--text-dim);">
+        <p><b style="color:var(--text)">Goal:</b> each ante has a Firewall score you must beat with one hand of chips placed on the grid.</p>
+        <p><b style="color:var(--text)">Placing:</b> click a chip in your hand tray, then click an empty board cell. Click a placed chip to return it to your hand before you Execute.</p>
+        <p><b style="color:var(--text)">Discards:</b> not happy with a draw? Select it and hit Discard to swap it for a new one — limited uses per ante.</p>
+        <p><b style="color:var(--text)">Scoring, in order:</b></p>
+        <ul style="padding-left:18px;">
+          <li><b style="color:#a6ffe0">Glitch</b> chips first transform into a copy of a random chip already on the board.</li>
+          <li><b style="color:#ffdca0">Chain</b> chips linked orthogonally form a group — the whole group scores <i>(sum of bases) × chips in group</i>.</li>
+          <li><b style="color:#dcc4ff">Wild</b> chips copy the value of their strongest orthogonal neighbour.</li>
+          <li>All values sum to a <b style="color:var(--text)">Base</b> score.</li>
+          <li><b style="color:#ffc3e2">Mult</b> chips add their bonus to a global multiplier — but only if they sit next to a scoring chip.</li>
+          <li><b style="color:#ffb3ae">Overload</b> chips multiply the entire total again — rare and devastating.</li>
+        </ul>
+        <p>Win a round → spend Bits in the shop on new chips, upgrades, or deck-thinning. Ante climbs, Firewalls rise exponentially. Fail one Firewall and the run ends — Cores earned scale with how deep you got.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="flash" id="flash"></div>
+  <div class="toast-wrap" id="toast-wrap"></div>
+</div>
+
+<script>
+"use strict";
+/* =====================================================================
+   OVERCLOCK — deterministic RNG
+===================================================================== */
+function mulberry32(seed){
+  let a = seed >>> 0;
+  return function(){
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function hashSeed(str){
+  let h = 1779033703 ^ str.length;
+  for (let i = 0; i < str.length; i++){
+    h = Math.imul(h ^ str.charCodeAt(i), 3432918353);
+    h = (h << 13) | (h >>> 19);
+  }
+  h = Math.imul(h ^ (h >>> 16), 2246822507);
+  h = Math.imul(h ^ (h >>> 13), 3266489909);
+  return (h ^ (h >>> 16)) >>> 0;
+}
+function makeRng(seedStr){ return mulberry32(hashSeed(seedStr)); }
+function rngInt(rng, min, max){ return Math.floor(rng() * (max - min + 1)) + min; }
+function rngPick(rng, arr){ return arr[Math.floor(rng() * arr.length)]; }
+function shuffleArr(arr, rng){
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(rng() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function weightedPick(rng, items){ // items: [{item, weight}]
+  const total = items.reduce((s, it) => s + it.weight, 0);
+  let r = rng() * total;
+  for (const it of items){ r -= it.weight; if (r <= 0) return it.item; }
+  return items[items.length - 1].item;
+}
+function todaySeedStr(){
+  const d = new Date();
+  return d.getUTCFullYear() + "-" + String(d.getUTCMonth()+1).padStart(2,"0") + "-" + String(d.getUTCDate()).padStart(2,"0");
+}
+
+/* =====================================================================
+   Chip definitions
+===================================================================== */
+const CHIP_DEFS = {
+  num1:{type:"number", value:1, rarity:"common", cost:2, name:"Node·1"},
+  num2:{type:"number", value:2, rarity:"common", cost:2, name:"Node·2"},
+  num3:{type:"number", value:3, rarity:"common", cost:3, name:"Node·3"},
+  num4:{type:"number", value:4, rarity:"common", cost:3, name:"Node·4"},
+  num5:{type:"number", value:5, rarity:"uncommon", cost:5, name:"Node·5"},
+  num6:{type:"number", value:6, rarity:"uncommon", cost:5, name:"Node·6"},
+  num7:{type:"number", value:7, rarity:"uncommon", cost:6, name:"Node·7"},
+  num8:{type:"number", value:8, rarity:"rare", cost:8, name:"Node·8"},
+  num9:{type:"number", value:9, rarity:"rare", cost:9, name:"Node·9"},
+  mult_s:{type:"mult", power:0.35, rarity:"common", cost:4, name:"Mult·S"},
+  mult_m:{type:"mult", power:0.65, rarity:"uncommon", cost:7, name:"Mult·M"},
+  mult_l:{type:"mult", power:1.10, rarity:"rare", cost:13, name:"Mult·L"},
+  chain:{type:"chain", base:2, rarity:"uncommon", cost:6, name:"Chain"},
+  wild:{type:"wild", rarity:"uncommon", cost:8, name:"Wild"},
+  overload:{type:"overload", power:1.5, rarity:"rare", cost:16, name:"Overload", gated:true},
+  glitch:{type:"glitch", rarity:"rare", cost:14, name:"Glitch", gated:true},
+};
+const TYPE_GLYPH = {number:null, mult:"×", chain:"⛓", wild:"✦", overload:"⚡", glitch:"◈"};
+const TYPE_LABEL = {number:"NUM", mult:"MULT", chain:"CHAIN", wild:"WILD", overload:"OVERLOAD", glitch:"GLITCH"};
+
+function chipDisplayValue(defId, level){
+  const d = CHIP_DEFS[defId];
+  if (d.type === "number") return String(d.value + (level-1));
+  if (d.type === "mult") return "×" + (d.power + (level-1)*0.2).toFixed(2).replace(/0$/,"");
+  if (d.type === "chain") return TYPE_GLYPH.chain;
+  if (d.type === "wild") return TYPE_GLYPH.wild;
+  if (d.type === "overload") return TYPE_GLYPH.overload;
+  if (d.type === "glitch") return TYPE_GLYPH.glitch;
+  return "?";
+}
+function chipEffectiveNumberValue(defId, level){ return CHIP_DEFS[defId].value + (level-1); }
+function chipEffectiveMultPower(defId, level){ return CHIP_DEFS[defId].power + (level-1)*0.2; }
+function chipEffectiveChainBase(defId, level){ return CHIP_DEFS[defId].base + (level-1); }
+function chipEffectiveOverloadPower(defId, level){ return CHIP_DEFS[defId].power + (level-1)*0.15; }
+
+let uidCounter = 1;
+function makeChipInstance(defId, level){ return {uid:"c"+(uidCounter++), defId, level: level||1}; }
+
+/* =====================================================================
+   Meta / persistence
+===================================================================== */
+const META_KEY = "overclock.meta.v2";
+function loadMeta(){
+  try{
+    const raw = localStorage.getItem(META_KEY);
+    if (raw) return Object.assign(defaultMeta(), JSON.parse(raw));
+  }catch(e){}
+  return defaultMeta();
+}
+function defaultMeta(){
+  return {
+    cores:0, bestAnte:0, bestScore:0, name:"",
+    unlocks:{ board6:false, chainStarter:false, overloadAccess:false, glitchAccess:false }
+  };
+}
+function saveMeta(){ try{ localStorage.setItem(META_KEY, JSON.stringify(META)); }catch(e){} }
+let META = loadMeta();
+
+/* =====================================================================
+   Global game state
+===================================================================== */
+const ANTE_MAX = 12;
+let G = null; // active run state
+let dbApi = null; // claude.use('db') namespace, or null
+
+function firewallTarget(ante){
+  const raw = 18 * Math.pow(1.33, ante-1);
+  return Math.round(raw/5)*5;
+}
+function bitsReward(score, ante){ return 8 + Math.floor(score/10) + ante*3; }
+function coresReward(ante, score){ return ante*2 + Math.floor(score/60); }
+
+function startRun(opts){
+  const boardSize = opts.boardSize;
+  const seedStr = opts.daily ? ("daily:"+opts.seed) : ("run:"+Date.now()+":"+Math.floor(Math.random()*1e9));
+  const rng = makeRng(seedStr);
+  const deck = [];
+  const comp = [
+    ["num1",2],["num2",3],["num3",3],["num4",2],["num5",2],["num6",1],
+    ["mult_s",2],
+  ];
+  comp.forEach(([id,n]) => { for(let i=0;i<n;i++) deck.push(makeChipInstance(id)); });
+  const chainCount = opts.chainStarter ? 2 : 1;
+  for (let i=0;i<chainCount;i++) deck.push(makeChipInstance("chain"));
+
+  G = {
+    daily: !!opts.daily,
+    seed: seedStr,
+    dateSeed: opts.daily ? opts.seed : null,
+    rng,
+    ante: 1,
+    boardSize,
+    board: makeEmptyBoard(boardSize),
+    deck,
+    drawPile: [],
+    hand: [],
+    discardsAllowed: 2,
+    discardsUsed: 0,
+    bits: 0,
+    log: [],
+    handSize: 7,
+    gatesUnlocked: {
+      overload: opts.daily ? false : META.unlocks.overloadAccess,
+      glitch: opts.daily ? false : META.unlocks.glitchAccess,
+    },
+    stats: { bestCombo:0, roundsWon:0, milestonesSeen:new Set() },
+    shopRerollCost:2,
+    ended:false,
+  };
+  beginAnte();
+  showScreen("screen-game");
+  renderAll();
+  logMsg("Deck loaded. " + deck.length + " chips online. Ante 1 firewall: " + firewallTarget(1) + ".", "hit");
+  if (localStorage.getItem("overclock.tutorialSeen") !== "1"){
+    setTimeout(() => showModal("modal-tutorial"), 300);
+  }
+}
+
+function makeEmptyBoard(size){
+  const b = [];
+  for(let r=0;r<size;r++){ const row=[]; for(let c=0;c<size;c++) row.push(null); b.push(row); }
+  return b;
+}
+
+function beginAnte(){
+  G.board = makeEmptyBoard(G.boardSize);
+  G.discardsUsed = 0;
+  G.hand = [];
+  G.drawPile = shuffleArr(G.deck, G.rng);
+  drawToHandSize();
+}
+function drawToHandSize(){
+  while (G.hand.length < G.handSize && G.drawPile.length > 0){
+    G.hand.push(G.drawPile.pop());
+  }
+}
+
+/* ---------------- board interaction ---------------- */
+let selectedHandUid = null;
+
+function selectHandChip(uid){
+  selectedHandUid = (selectedHandUid === uid) ? null : uid;
+  renderHand(); renderBoard();
+  document.getElementById("btn-discard").disabled = !(selectedHandUid && G.discardsUsed < G.discardsAllowed);
+  updateHintBar();
+}
+function placeAt(r,c){
+  if (!selectedHandUid) return;
+  if (G.board[r][c]) return;
+  const idx = G.hand.findIndex(ch => ch.uid === selectedHandUid);
+  if (idx === -1) return;
+  const chip = G.hand.splice(idx,1)[0];
+  G.board[r][c] = chip;
+  selectedHandUid = null;
+  playTone(340 + chip.level*20, 0.07, "square", 0.05);
+  renderAll();
+}
+function returnFromBoard(r,c){
+  const chip = G.board[r][c];
+  if (!chip) return;
+  G.board[r][c] = null;
+  G.hand.push(chip);
+  selectedHandUid = null;
+  playTone(220, 0.06, "triangle", 0.04);
+  renderAll();
+}
+function discardSelected(){
+  if (!selectedHandUid || G.discardsUsed >= G.discardsAllowed) return;
+  const idx = G.hand.findIndex(ch => ch.uid === selectedHandUid);
+  if (idx === -1) return;
+  G.hand.splice(idx,1);
+  G.discardsUsed++;
+  selectedHandUid = null;
+  if (G.drawPile.length > 0) G.hand.push(G.drawPile.pop());
+  playTone(150, 0.09, "sawtooth", 0.05);
+  renderAll();
+}
+
+/* ---------------- scoring ---------------- */
+function neighbors(r,c,size){
+  const out=[];
+  if (r>0) out.push([r-1,c]);
+  if (r<size-1) out.push([r+1,c]);
+  if (c>0) out.push([r,c-1]);
+  if (c<size-1) out.push([r,c+1]);
+  return out;
+}
+
+function computeScore(board, size, rng){
+  const events = [];
+  // clone board cells with resolved defId/level so glitch mutation doesn't touch real state until commit
+  const work = board.map(row => row.map(ch => ch ? {...ch} : null));
+
+  // 1. Glitch resolution
+  const placedCoords = [];
+  for(let r=0;r<size;r++) for(let c=0;c<size;c++) if(work[r][c]) placedCoords.push([r,c]);
+  for (const [r,c] of placedCoords){
+    const ch = work[r][c];
+    if (ch.defId === "glitch"){
+      const others = placedCoords.filter(([rr,cc]) => !(rr===r&&cc===c) && work[rr][cc].defId !== "glitch");
+      if (others.length){
+        const [tr,tc] = rngPick(rng, others);
+        const copy = work[tr][tc];
+        ch.defId = copy.defId; ch.level = copy.level; ch.glitched = true;
+        events.push({type:"glitch", r, c, into: CHIP_DEFS[copy.defId].name});
+      } else {
+        ch.defId = "num2"; ch.glitched = true;
+        events.push({type:"glitch", r, c, into:"Node·2"});
+      }
+    }
+  }
+
+  // 2. Chain groups (flood fill over chain-type cells)
+  const visited = new Set();
+  const chainValueByCell = new Map();
+  for(const [r,c] of placedCoords){
+    const key = r+","+c;
+    if (visited.has(key)) continue;
+    if (work[r][c].defId !== "chain") continue;
+    const group = [];
+    const stack = [[r,c]];
+    visited.add(key);
+    while(stack.length){
+      const [cr,cc] = stack.pop();
+      group.push([cr,cc]);
+      for (const [nr,nc] of neighbors(cr,cc,size)){
+        const nkey = nr+","+nc;
+        if (visited.has(nkey)) continue;
+        if (work[nr][nc] && work[nr][nc].defId === "chain"){
+          visited.add(nkey);
+          stack.push([nr,nc]);
+        }
+      }
+    }
+    const sumBase = group.reduce((s,[gr,gc]) => s + chipEffectiveChainBase(work[gr][gc].defId, work[gr][gc].level), 0);
+    const groupScore = sumBase * group.length;
+    const perCell = groupScore / group.length;
+    group.forEach(([gr,gc]) => chainValueByCell.set(gr+","+gc, perCell));
+    if (group.length > 1) events.push({type:"chain", cells:group, groupScore});
+  }
+
+  // 3. resolved "value" per cell (number / chain / wild)
+  const valueByCell = new Map();
+  for (const [r,c] of placedCoords){
+    const ch = work[r][c];
+    const key = r+","+c;
+    if (ch.defId === "chain"){ valueByCell.set(key, chainValueByCell.get(key) || 0); }
+    else if (ch.defId === "number" || CHIP_DEFS[ch.defId].type === "number"){ valueByCell.set(key, chipEffectiveNumberValue(ch.defId, ch.level)); }
+  }
+  // wilds depend on neighbor values already resolved above (number/chain only, not other wilds)
+  for (const [r,c] of placedCoords){
+    const ch = work[r][c];
+    if (CHIP_DEFS[ch.defId].type === "wild"){
+      let best = 0;
+      for (const [nr,nc] of neighbors(r,c,size)){
+        const nk = nr+","+nc;
+        if (valueByCell.has(nk)) best = Math.max(best, valueByCell.get(nk));
+      }
+      const bonus = (ch.level-1)*1;
+      valueByCell.set(r+","+c, best + bonus);
+      if (best>0) events.push({type:"wild", r, c, value: best+bonus});
+    }
+  }
+
+  let base = 0;
+  for (const v of valueByCell.values()) base += v;
+
+  // 4. multiplier chips
+  let multiplierBonus = 0;
+  for (const [r,c] of placedCoords){
+    const ch = work[r][c];
+    if (CHIP_DEFS[ch.defId].type === "mult"){
+      const adjacentScoring = neighbors(r,c,size).some(([nr,nc]) => valueByCell.has(nr+","+nc) && valueByCell.get(nr+","+nc) > 0);
+      if (adjacentScoring){
+        const p = chipEffectiveMultPower(ch.defId, ch.level);
+        multiplierBonus += p;
+        events.push({type:"mult", r, c, power:p});
+      } else {
+        events.push({type:"mult_dud", r, c});
+      }
+    }
+  }
+
+  // 5. overload
+  let overloadFactor = 1;
+  let overloadCount = 0;
+  for (const [r,c] of placedCoords){
+    const ch = work[r][c];
+    if (CHIP_DEFS[ch.defId].type === "overload"){
+      overloadFactor *= chipEffectiveOverloadPower(ch.defId, ch.level);
+      overloadCount++;
+      events.push({type:"overload", r, c});
+    }
+  }
+
+  const total = Math.round(base * (1 + multiplierBonus) * overloadFactor);
+  return { base, multiplierBonus, overloadFactor, overloadCount, total, events, work, chipsUsed: placedCoords.length };
+}
+
+/* ---------------- execute round ---------------- */
+function executeRound(){
+  if (G.hand.length !== 0) return;
+  const target = firewallTarget(G.ante);
+  const result = computeScore(G.board, G.boardSize, G.rng);
+
+  // commit glitch mutations back into real board + deck (glitched chip permanently becomes the copy for this run)
+  for (let r=0;r<G.boardSize;r++) for(let c=0;c<G.boardSize;c++){
+    if (result.work[r][c]) {
+      const real = G.board[r][c];
+      const w = result.work[r][c];
+      if (real && w.glitched){
+        real.defId = w.defId; real.level = w.level;
+        logMsg("GLITCH → became " + CHIP_DEFS[w.defId].name + "!", "warn");
+      }
+    }
+  }
+
+  animateExecution(result, () => finishRoundResolution(result, target));
+}
+
+function finishRoundResolution(result, target){
+  const won = result.total >= target;
+  G.stats.bestCombo = Math.max(G.stats.bestCombo, result.total);
+  document.getElementById("app").classList.add("shake");
+  setTimeout(() => document.getElementById("app").classList.remove("shake"), 420);
+
+  if (won){
+    flash("flash-win");
+    playChord([440,660,880]);
+    const reward = bitsReward(result.total, G.ante);
+    G.bits += reward;
+    G.stats.roundsWon++;
+    logMsg("FIREWALL BREACHED — " + result.total.toLocaleString() + " / " + target + ". +" + reward + " bits.", "good");
+    burstParticles(document.getElementById("board"), "#6bffb0");
+    // remove single-use overload chips from deck permanently
+    if (result.overloadCount > 0){
+      for (let r=0;r<G.boardSize;r++) for(let c=0;c<G.boardSize;c++){
+        const ch = G.board[r][c];
+        if (ch && CHIP_DEFS[ch.defId].type === "overload"){
+          const di = G.deck.findIndex(d => d.uid === ch.uid);
+          if (di !== -1) G.deck.splice(di,1);
+        }
+      }
+    }
+    setTimeout(() => {
+      if (G.ante >= ANTE_MAX){ endRun(true, result.total); return; }
+      const milestone = (G.ante === 5 || G.ante === 9) && !G.stats.milestonesSeen.has(G.ante);
+      if (milestone){ G.stats.milestonesSeen.add(G.ante); openMilestone(); }
+      else openShop();
+    }, 900);
+  } else {
+    flash("flash-lose");
+    playTone(140,0.5,"sawtooth",0.08);
+    logMsg("FIREWALL HELD — " + result.total.toLocaleString() + " / " + target + ". Connection lost.", "warn");
+    setTimeout(() => endRun(false, result.total), 1100);
+  }
+}
+
+/* ---------------- run end ---------------- */
+function endRun(cleared, lastScore){
+  G.ended = true;
+  const anteReached = cleared ? ANTE_MAX : G.ante;
+  const cores = coresReward(anteReached, lastScore);
+  META.cores += cores;
+  META.bestAnte = Math.max(META.bestAnte, anteReached);
+  META.bestScore = Math.max(META.bestScore, lastScore);
+  saveMeta();
+
+  document.getElementById("results-title").textContent = cleared ? "CORE BREACHED" : "CONNECTION LOST";
+  document.getElementById("results-sub").textContent = cleared
+    ? "You overclocked straight through the final firewall."
+    : "Held at Ante " + anteReached + " · " + firewallTarget(anteReached) + " needed.";
+  document.getElementById("res-ante").textContent = anteReached + "/" + ANTE_MAX;
+  document.getElementById("res-score").textContent = lastScore.toLocaleString();
+  document.getElementById("res-combo").textContent = G.stats.bestCombo.toLocaleString();
+  document.getElementById("res-cores").textContent = "+" + cores;
+
+  const submitWrap = document.getElementById("results-submit");
+  if (G.daily){
+    submitWrap.hidden = false;
+    document.getElementById("results-name").value = META.name || "";
+    window.__pendingSubmit = { score:lastScore, ante:anteReached, seed:G.dateSeed };
+  } else {
+    submitWrap.hidden = true;
+  }
+  showScreen("screen-results");
+}
+
+/* =====================================================================
+   Shop
+===================================================================== */
+function rarityWeights(){
+  return [
+    {item:"common", weight: 55},
+    {item:"uncommon", weight: 34},
+    {item:"rare", weight: 11},
+  ];
+}
+function poolForRarity(rarity){
+  return Object.entries(CHIP_DEFS).filter(([id,d]) => {
+    if (d.rarity !== rarity) return false;
+    if (d.gated && !(G.gatesUnlocked.overload && d.type==="overload") && !(G.gatesUnlocked.glitch && d.type==="glitch")) return false;
+    return true;
+  }).map(([id]) => id);
+}
+function rollShopOffers(){
+  const offers = [];
+  let guard = 0;
+  while (offers.length < 4 && guard < 200){
+    guard++;
+    const rarity = weightedPick(G.rng, rarityWeights());
+    const pool = poolForRarity(rarity);
+    if (!pool.length) continue;
+    offers.push(rngPick(G.rng, pool));
+  }
+  while (offers.length < 4) offers.push("num2");
+  return offers;
+}
+let currentShopOffers = [];
+function openShop(){
+  currentShopOffers = rollShopOffers();
+  G.shopRerollCost = 2;
+  renderShop();
+  showScreen("screen-shop");
+}
+function renderShop(){
+  document.getElementById("shop-ante").textContent = G.ante;
+  document.getElementById("shop-next-ante").textContent = G.ante + 1;
+  document.getElementById("shop-bits").textContent = G.bits;
+  document.getElementById("reroll-cost").textContent = G.shopRerollCost;
+  document.getElementById("btn-reroll").disabled = G.bits < G.shopRerollCost;
+  const grid = document.getElementById("shop-grid");
+  grid.innerHTML = "";
+  currentShopOffers.forEach((defId, i) => {
+    const d = CHIP_DEFS[defId];
+    const card = document.createElement("div");
+    card.className = "shop-card";
+    card.innerHTML =
+      '<div class="rarity rarity-'+d.rarity+'">'+d.rarity+'</div>' +
+      chipHTML({defId, level:1}) +
+      '<div class="name">'+d.name+'</div>' +
+      '<div class="desc">'+chipDesc(defId)+'</div>' +
+      '<button class="btn btn-sm btn-primary" '+(G.bits<d.cost?"disabled":"")+'>Buy — '+d.cost+'</button>';
+    card.querySelector("button").addEventListener("click", () => buyChip(defId, i));
+    grid.appendChild(card);
+  });
+}
+function chipDesc(defId){
+  const d = CHIP_DEFS[defId];
+  if (d.type === "number") return "Adds " + d.value + " to base score.";
+  if (d.type === "mult") return "+" + d.power.toFixed(2) + "× if adjacent to a scoring chip.";
+  if (d.type === "chain") return "Links with adjacent Chains: (sum)×(chain length).";
+  if (d.type === "wild") return "Copies its strongest orthogonal neighbour's value.";
+  if (d.type === "overload") return "×" + d.power + " to the ENTIRE total. Single use.";
+  if (d.type === "glitch") return "Becomes a copy of a random chip on the board.";
+  return "";
+}
+function buyChip(defId, offerIndex){
+  const d = CHIP_DEFS[defId];
+  if (G.bits < d.cost) return;
+  G.bits -= d.cost;
+  G.deck.push(makeChipInstance(defId));
+  currentShopOffers[offerIndex] = null;
+  logMsg("Acquired " + d.name + ".", "hit");
+  playTone(500,0.08,"sine",0.05);
+  renderShop();
+  // grey out bought slot visually by re-render minus it
+  const grid = document.getElementById("shop-grid").children[offerIndex];
+  if (grid){ grid.style.opacity = .25; grid.style.pointerEvents = "none"; grid.querySelector("button").textContent = "Sold"; }
+}
+document.getElementById("btn-reroll").addEventListener("click", () => {
+  if (G.bits < G.shopRerollCost) return;
+  G.bits -= G.shopRerollCost;
+  G.shopRerollCost += 1;
+  currentShopOffers = rollShopOffers();
+  playTone(300,0.06,"square",0.04);
+  renderShop();
+});
+document.getElementById("btn-shop-continue").addEventListener("click", () => {
+  hide("screen-shop");
+  G.ante++;
+  beginAnte();
+  showScreen("screen-game");
+  renderAll();
+  logMsg("Ante " + G.ante + " — firewall " + firewallTarget(G.ante) + ".", "hit");
+});
+
+/* deck pick modal (upgrade / remove) */
+let deckPickMode = null;
+function openDeckPick(mode){
+  deckPickMode = mode;
+  document.getElementById("deckpick-title").textContent = mode === "upgrade" ? "Upgrade a Chip (6 + 2×lvl Bits)" : "Remove a Chip (5 Bits)";
+  const list = document.getElementById("deckpick-list");
+  list.innerHTML = "";
+  G.deck.forEach(inst => {
+    const d = CHIP_DEFS[inst.defId];
+    if (mode === "upgrade" && (d.type === "glitch" || inst.level >= 3)) return;
+    const el = document.createElement("div");
+    el.className = "chip mini-chip t-" + d.type;
+    el.title = d.name + " Lv" + inst.level;
+    el.innerHTML = '<span class="val">' + chipDisplayValue(inst.defId, inst.level) + '</span>';
+    el.addEventListener("click", () => {
+      if (mode === "upgrade"){
+        const cost = 6 + inst.level*2;
+        if (G.bits < cost) return;
+        G.bits -= cost; inst.level++;
+        logMsg("Upgraded " + d.name + " to Lv" + inst.level + ".", "hit");
+      } else {
+        if (G.bits < 5) return;
+        if (G.deck.length <= 10){ logMsg("Deck too small to thin further.", "warn"); return; }
+        G.bits -= 5;
+        const idx = G.deck.findIndex(c => c.uid === inst.uid);
+        G.deck.splice(idx,1);
+        logMsg("Removed " + d.name + " from deck.", "warn");
+      }
+      playTone(420,0.08,"sine",0.05);
+      renderShop();
+      hideModal("modal-deckpick");
+    });
+    list.appendChild(el);
+  });
+  showModal("modal-deckpick");
+}
+document.getElementById("btn-open-upgrade").addEventListener("click", () => openDeckPick("upgrade"));
+document.getElementById("btn-open-remove").addEventListener("click", () => openDeckPick("remove"));
+
+/* milestone reward */
+function openMilestone(){
+  const candidates = ["overload","glitch","wild","mult_l"];
+  const picks = shuffleArr(candidates, G.rng).slice(0,3);
+  const grid = document.getElementById("milestone-grid");
+  grid.innerHTML = "";
+  picks.forEach(defId => {
+    const d = CHIP_DEFS[defId];
+    const card = document.createElement("div");
+    card.className = "shop-card";
+    card.innerHTML =
+      '<div class="rarity rarity-'+d.rarity+'">FREE</div>' +
+      chipHTML({defId, level:1}) +
+      '<div class="name">'+d.name+'</div>' +
+      '<div class="desc">'+chipDesc(defId)+'</div>' +
+      '<button class="btn btn-sm btn-primary">Take It</button>';
+    card.querySelector("button").addEventListener("click", () => {
+      G.deck.push(makeChipInstance(defId));
+      logMsg("Milestone reward: " + d.name + " added to deck.", "good");
+      hideModal("modal-milestone");
+      openShop();
+    });
+    grid.appendChild(card);
+  });
+  showModal("modal-milestone");
+}
+
+/* =====================================================================
+   Rendering
+===================================================================== */
+function chipHTML(inst){
+  const d = CHIP_DEFS[inst.defId];
+  const lvlBadge = inst.level>1 ? ' <span style="opacity:.6">L'+inst.level+'</span>' : '';
+  return '<div class="chip t-'+d.type+'" data-uid="'+(inst.uid||'')+'">' +
+    '<span class="val">'+chipDisplayValue(inst.defId, inst.level)+'</span>' +
+    '<span class="lbl">'+TYPE_LABEL[d.type]+lvlBadge+'</span></div>';
+}
+
+function renderAll(){
+  if (!G) return;
+  document.getElementById("hud-ante").textContent = G.ante + "/" + ANTE_MAX;
+  document.getElementById("hud-bits").textContent = G.bits;
+  document.getElementById("hud-discards").textContent = (G.discardsAllowed - G.discardsUsed) + "/" + G.discardsAllowed;
+  document.getElementById("hud-target").textContent = firewallTarget(G.ante);
+  renderBoard();
+  renderHand();
+  renderLive();
+  document.getElementById("btn-discard").disabled = !(selectedHandUid && G.discardsUsed < G.discardsAllowed);
+  document.getElementById("btn-execute").disabled = G.hand.length !== 0;
+  updateHintBar();
+}
+
+function updateHintBar(){
+  const bar = document.getElementById("hint-bar");
+  if (!bar) return;
+  if (localStorage.getItem("overclock.hintsHidden") === "1" || !G){ bar.hidden = true; return; }
+  let text;
+  if (G.hand.length === 0) text = "Hand's empty — hit Execute ▶ to resolve your score.";
+  else if (selectedHandUid) text = "Now tap a glowing cell on the board to drop it there.";
+  else text = "Tap a chip below to select it, then tap an empty cell to place it.";
+  document.getElementById("hint-text").textContent = text;
+  bar.hidden = false;
+}
+
+function renderBoard(){
+  const board = document.getElementById("board");
+  board.style.setProperty("--cell", Math.min(78, Math.floor(560/G.boardSize)) + "px");
+  board.style.gridTemplateColumns = "repeat("+G.boardSize+", var(--cell))";
+  board.style.gridTemplateRows = "repeat("+G.boardSize+", var(--cell))";
+  board.innerHTML = "";
+  for (let r=0;r<G.boardSize;r++){
+    for (let c=0;c<G.boardSize;c++){
+      const cell = document.createElement("div");
+      const chip = G.board[r][c];
+      cell.className = "cell " + (chip ? "" : "empty") + (!chip && selectedHandUid ? " selectable" : "");
+      if (chip){
+        cell.innerHTML = chipHTML(chip);
+        cell.addEventListener("click", () => returnFromBoard(r,c));
+      } else {
+        cell.addEventListener("click", () => placeAt(r,c));
+      }
+      board.appendChild(cell);
+    }
+  }
+}
+function renderHand(){
+  const hand = document.getElementById("hand");
+  hand.innerHTML = "";
+  if (!G.hand.length){
+    const note = document.createElement("div");
+    note.className = "hand-empty-note";
+    note.textContent = "Hand empty — hit Execute to resolve the board.";
+    hand.appendChild(note);
+    return;
+  }
+  G.hand.forEach(ch => {
+    const slot = document.createElement("div");
+    slot.className = "hand-slot";
+    slot.innerHTML = chipHTML(ch);
+    const chipEl = slot.firstElementChild;
+    if (ch.uid === selectedHandUid) chipEl.classList.add("selected");
+    chipEl.addEventListener("click", () => selectHandChip(ch.uid));
+    hand.appendChild(slot);
+  });
+}
+function renderLive(){
+  const r = computeScore(G.board, G.boardSize, mulberry32(1)); // preview rng deterministic-ish, glitch preview ok
+  const target = firewallTarget(G.ante);
+  document.getElementById("hud-live-score").textContent = r.total.toLocaleString();
+  const pct = Math.min(100, (r.total/target)*100);
+  const fill = document.getElementById("hud-meter");
+  fill.style.width = pct + "%";
+  fill.classList.toggle("over", r.total >= target);
+}
+
+function logMsg(text, cls){
+  const log = document.getElementById("log");
+  const el = document.createElement("div");
+  if (cls) el.className = cls;
+  el.textContent = text;
+  log.prepend(el);
+  while (log.children.length > 30) log.removeChild(log.lastChild);
+}
+function toast(text){
+  const wrap = document.getElementById("toast-wrap");
+  const el = document.createElement("div");
+  el.className = "toast";
+  el.textContent = text;
+  wrap.appendChild(el);
+  setTimeout(() => el.remove(), 2400);
+}
+function flash(cls){
+  const f = document.getElementById("flash");
+  f.className = "flash go " + cls;
+  requestAnimationFrame(() => { f.classList.remove("go"); });
+}
+function burstParticles(anchorEl, color){
+  const rect = anchorEl.getBoundingClientRect();
+  const cx = rect.left + rect.width/2, cy = rect.top + rect.height/2;
+  for (let i=0;i<24;i++){
+    const p = document.createElement("div");
+    p.className = "particle";
+    const size = 4 + Math.random()*6;
+    p.style.width = size+"px"; p.style.height = size+"px";
+    p.style.left = cx+"px"; p.style.top = cy+"px";
+    p.style.background = color;
+    document.body.appendChild(p);
+    const ang = Math.random()*Math.PI*2;
+    const dist = 60 + Math.random()*160;
+    const dx = Math.cos(ang)*dist, dy = Math.sin(ang)*dist;
+    p.animate([
+      {transform:"translate(0,0)", opacity:1},
+      {transform:"translate("+dx+"px,"+dy+"px)", opacity:0}
+    ], {duration: 700+Math.random()*400, easing:"cubic-bezier(.2,.7,.3,1)"});
+    setTimeout(() => p.remove(), 1200);
+  }
+}
+
+/* execution animation: sequential highlight of events */
+function animateExecution(result, done){
+  const cellsEls = Array.from(document.getElementById("board").children);
+  const idx = (r,c) => r*G.boardSize + c;
+  let delay = 0;
+  const step = 160;
+  result.events.forEach(ev => {
+    setTimeout(() => {
+      if (ev.type === "glitch"){
+        const el = cellsEls[idx(ev.r,ev.c)]; if(el){ el.firstElementChild.classList.add("pulse"); }
+        toast("GLITCH → " + ev.into);
+        playTone(200,0.15,"sawtooth",0.05);
+      } else if (ev.type === "chain"){
+        ev.cells.forEach(([r,c]) => { const el = cellsEls[idx(r,c)]; if(el) el.firstElementChild.classList.add("pulse"); });
+        playTone(500,0.12,"triangle",0.05);
+      } else if (ev.type === "wild"){
+        const el = cellsEls[idx(ev.r,ev.c)]; if(el) el.firstElementChild.classList.add("pulse");
+        playTone(620,0.1,"sine",0.04);
+      } else if (ev.type === "mult"){
+        const el = cellsEls[idx(ev.r,ev.c)]; if(el) el.firstElementChild.classList.add("pulse");
+        playTone(760,0.1,"square",0.04);
+      } else if (ev.type === "mult_dud"){
+        const el = cellsEls[idx(ev.r,ev.c)]; if(el) el.firstElementChild.classList.add("dud");
+      } else if (ev.type === "overload"){
+        const el = cellsEls[idx(ev.r,ev.c)]; if(el) el.firstElementChild.classList.add("pulse");
+        playTone(90,0.3,"sawtooth",0.08);
+      }
+    }, delay);
+    delay += step;
+  });
+  setTimeout(done, delay + 260);
+}
+
+/* =====================================================================
+   Audio (WebAudio, procedural — no external files)
+===================================================================== */
+let actx = null;
+function ensureAudio(){ if(!actx){ try{ actx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } return actx; }
+function playTone(freq, dur, type, vol){
+  const ctx = ensureAudio(); if(!ctx) return;
+  const osc = ctx.createOscillator(); const gain = ctx.createGain();
+  osc.type = type || "sine"; osc.frequency.value = freq;
+  gain.gain.value = vol||0.05;
+  gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + (dur||0.1));
+  osc.connect(gain); gain.connect(ctx.destination);
+  osc.start(); osc.stop(ctx.currentTime + (dur||0.1) + 0.02);
+}
+function playChord(freqs){ freqs.forEach((f,i) => setTimeout(() => playTone(f,0.35,"sine",0.05), i*70)); }
+
+/* =====================================================================
+   Screens / modals
+===================================================================== */
+function showScreen(id){
+  ["screen-menu","screen-game","screen-shop","screen-results"].forEach(s => {
+    document.getElementById(s).hidden = (s !== id);
+  });
+}
+function showModal(id){ document.getElementById(id).hidden = false; }
+function hideModal(id){ document.getElementById(id).hidden = true; }
+function hide(id){ document.getElementById(id).hidden = true; }
+
+document.querySelectorAll("[data-close]").forEach(btn => {
+  btn.addEventListener("click", () => hideModal(btn.getAttribute("data-close")));
+});
+document.querySelectorAll(".overlay").forEach(ov => {
+  ov.addEventListener("click", e => { if (e.target === ov && ov.id !== "screen-shop" && ov.id !== "screen-results" && ov.id !== "modal-milestone") hideModal(ov.id); });
+});
+
+/* -------- menu wiring -------- */
+document.getElementById("btn-howto").addEventListener("click", () => showModal("modal-howto"));
+document.getElementById("btn-tutorial-go").addEventListener("click", () => {
+  localStorage.setItem("overclock.tutorialSeen", "1");
+  hideModal("modal-tutorial");
+  updateHintBar();
+});
+document.getElementById("hint-dismiss").addEventListener("click", () => {
+  localStorage.setItem("overclock.hintsHidden", "1");
+  document.getElementById("hint-bar").hidden = true;
+});
+document.getElementById("btn-reset-meta").addEventListener("click", () => {
+  if (confirm("Reset all local progress (Cores, unlocks, best scores)? This cannot be undone.")){
+    META = defaultMeta(); saveMeta(); toast("Local progress reset.");
+  }
+});
+document.getElementById("btn-lab").addEventListener("click", openLab);
+document.getElementById("btn-leaderboard").addEventListener("click", () => { openLeaderboard("daily"); });
+document.getElementById("btn-quit").addEventListener("click", () => {
+  if (confirm("Quit this run? Progress in this run will be lost.")){ G = null; showScreen("screen-menu"); }
+});
+document.getElementById("btn-results-menu").addEventListener("click", () => { showScreen("screen-menu"); });
+document.getElementById("btn-results-retry").addEventListener("click", () => {
+  showScreen("screen-menu");
+  document.getElementById("btn-new-run").click();
+});
+document.getElementById("btn-discard").addEventListener("click", discardSelected);
+document.getElementById("btn-execute").addEventListener("click", executeRound);
+
+let pendingSetup = { daily:false, seed:null };
+document.getElementById("btn-new-run").addEventListener("click", () => {
+  pendingSetup = { daily:false, seed:null };
+  openSetup();
+});
+document.getElementById("btn-daily").addEventListener("click", () => {
+  pendingSetup = { daily:true, seed: todaySeedStr() };
+  openSetup();
+});
+function openSetup(){
+  document.getElementById("setup-title").textContent = pendingSetup.daily ? "Daily Challenge — " + pendingSetup.seed : "New Run";
+  document.getElementById("setup-name-row").hidden = !pendingSetup.daily;
+  const boardWrap = document.getElementById("setup-board");
+  const deckWrap = document.getElementById("setup-deck");
+  boardWrap.innerHTML = ""; deckWrap.innerHTML = "";
+  const boardOpts = pendingSetup.daily ? [["5×5",5,true]] : [["5×5",5,true],["6×6",6,META.unlocks.board6]];
+  let chosenBoard = 5;
+  boardOpts.forEach(([label,size,unlocked]) => {
+    const p = document.createElement("div");
+    p.className = "pill" + (size===5?" active":"") + (unlocked?"":" locked");
+    p.textContent = label + (unlocked? "" : " 🔒 Lab");
+    if (unlocked) p.addEventListener("click", () => {
+      boardWrap.querySelectorAll(".pill").forEach(x=>x.classList.remove("active"));
+      p.classList.add("active"); chosenBoard = size;
+    });
+    boardWrap.appendChild(p);
+  });
+  const deckOpts = pendingSetup.daily ? [["Standard",false,true]] : [["Standard",false,true],["Chain Starter",true,META.unlocks.chainStarter]];
+  let chosenChainStarter = false;
+  deckOpts.forEach(([label,val,unlocked]) => {
+    const p = document.createElement("div");
+    p.className = "pill" + (val===false?" active":"") + (unlocked?"":" locked");
+    p.textContent = label + (unlocked? "" : " 🔒 Lab");
+    if (unlocked) p.addEventListener("click", () => {
+      deckWrap.querySelectorAll(".pill").forEach(x=>x.classList.remove("active"));
+      p.classList.add("active"); chosenChainStarter = val;
+    });
+    deckWrap.appendChild(p);
+  });
+  document.getElementById("setup-name").value = META.name || "";
+  document.getElementById("btn-begin").onclick = () => {
+    if (pendingSetup.daily){
+      const nm = document.getElementById("setup-name").value.trim().slice(0,16);
+      if (nm){ META.name = nm; saveMeta(); }
+    }
+    hideModal("modal-setup");
+    startRun({ daily: pendingSetup.daily, seed: pendingSetup.seed, boardSize: chosenBoard, chainStarter: chosenChainStarter });
+  };
+  showModal("modal-setup");
+}
+
+/* -------- lab -------- */
+const LAB_ITEMS = [
+  {key:"chainStarter", cost:15, name:"Redundant Chainlink", desc:"Start every non-daily run with 2 Chain chips instead of 1."},
+  {key:"board6", cost:25, name:"Expanded Grid", desc:"Unlocks the 6×6 board option for non-daily runs — more room, more combos."},
+  {key:"overloadAccess", cost:20, name:"Overload Access", desc:"Overload chips can now appear in the regular shop, not just milestones."},
+  {key:"glitchAccess", cost:20, name:"Glitch Access", desc:"Glitch chips can now appear in the regular shop, not just milestones."},
+];
+function openLab(){
+  document.getElementById("lab-cores").textContent = META.cores;
+  const grid = document.getElementById("lab-grid");
+  grid.innerHTML = "";
+  LAB_ITEMS.forEach(item => {
+    const owned = META.unlocks[item.key];
+    const card = document.createElement("div");
+    card.className = "lab-card" + (owned ? " owned" : "");
+    card.innerHTML = '<h4>'+item.name+'</h4><p>'+item.desc+'</p>' +
+      (owned ? '<span class="cost" style="color:var(--success)">OWNED</span>' :
+      '<button class="btn btn-sm btn-primary" '+(META.cores<item.cost?"disabled":"")+'>Unlock — '+item.cost+' Cores</button>');
+    if (!owned){
+      card.querySelector("button").addEventListener("click", () => {
+        if (META.cores < item.cost) return;
+        META.cores -= item.cost;
+        META.unlocks[item.key] = true;
+        saveMeta();
+        playTone(600,0.15,"sine",0.06);
+        openLab();
+      });
+    }
+    grid.appendChild(card);
+  });
+  document.getElementById("lab-cores-label").textContent = META.cores + " cores banked";
+  showModal("modal-lab");
+}
+
+/* -------- leaderboard -------- */
+async function openLeaderboard(tab){
+  showModal("modal-leaderboard");
+  document.querySelectorAll("[data-lbtab]").forEach(b => b.classList.toggle("active", b.dataset.lbtab===tab));
+  const content = document.getElementById("lb-content");
+  content.innerHTML = '<div class="lb-empty">Loading…</div>';
+  if (!dbApi){ content.innerHTML = '<div class="lb-empty">Leaderboard unavailable in this view.<br>Play locally — your Cores and unlocks still save to this browser.</div>'; return; }
+  try{
+    let q;
+    if (tab === "daily"){
+      q = dbApi.collection("scores").where("seed","==",todaySeedStr()).orderBy("score","desc").limit(10);
+    } else {
+      q = dbApi.collection("scores").orderBy("score","desc").limit(10);
+    }
+    const snap = await q.get();
+    if (snap.empty){ content.innerHTML = '<div class="lb-empty">No runs submitted yet' + (tab==="daily" ? " today" : "") + '. Be the first.</div>'; return; }
+    let rows = "";
+    snap.docs.forEach((d,i) => {
+      const data = d.data();
+      rows += '<tr><td class="rank">'+(i+1)+'</td><td>'+escapeHtml(data.name||"ANON")+'</td><td>'+(data.ante||"—")+'</td><td class="score">'+(Number(data.score)||0).toLocaleString()+'</td></tr>';
+    });
+    content.innerHTML = '<table class="lb-table"><thead><tr><th>#</th><th>Callsign</th><th>Ante</th><th>Score</th></tr></thead><tbody>'+rows+'</tbody></table>';
+  }catch(e){
+    content.innerHTML = '<div class="lb-empty">Could not load leaderboard right now.</div>';
+  }
+}
+document.querySelectorAll("[data-lbtab]").forEach(b => b.addEventListener("click", () => openLeaderboard(b.dataset.lbtab)));
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
+
+document.getElementById("btn-submit-score").addEventListener("click", async () => {
+  const nm = document.getElementById("results-name").value.trim().slice(0,16) || "ANON";
+  META.name = nm; saveMeta();
+  const btn = document.getElementById("btn-submit-score");
+  btn.disabled = true; btn.textContent = "Submitting…";
+  const payload = window.__pendingSubmit;
+  if (dbApi && payload){
+    try{
+      await dbApi.collection("scores").add({ name: nm, score: payload.score, ante: payload.ante, seed: payload.seed, ts: Date.now() });
+      btn.textContent = "Submitted ✓";
+      toast("Score submitted to today's leaderboard.");
+    }catch(e){
+      btn.textContent = "Submit failed — retry?";
+      btn.disabled = false;
+    }
+  } else {
+    btn.textContent = "Leaderboard unavailable";
+  }
+});
+
+/* =====================================================================
+   Demo board on menu (decorative, non-interactive)
+===================================================================== */
+function renderDemoBoard(){
+  const demo = document.getElementById("demo-board");
+  const layout = [
+    {defId:"num5",level:1},{defId:"chain",level:1},{defId:"chain",level:1},{defId:"num3",level:1},{defId:"mult_s",level:1},
+    {defId:"num2",level:1},null,{defId:"num4",level:1},null,{defId:"num6",level:1},
+    {defId:"mult_m",level:1},{defId:"wild",level:1},{defId:"num7",level:1},{defId:"num1",level:1},null,
+    null,{defId:"num3",level:1},null,{defId:"chain",level:1},{defId:"num5",level:1},
+    {defId:"num2",level:1},{defId:"num4",level:1},{defId:"overload",level:1},{defId:"num2",level:1},{defId:"mult_l",level:1},
+  ];
+  demo.innerHTML = "";
+  layout.forEach(inst => {
+    const cell = document.createElement("div");
+    cell.className = "cell" + (inst?"":" empty dim");
+    cell.style.width = cell.style.height = "50px";
+    if (inst) cell.innerHTML = chipHTML(inst);
+    demo.appendChild(cell);
+  });
+}
+
+/* legend */
+function renderLegend(){
+  const legend = document.getElementById("legend");
+  const rows = [
+    ["t-number","Number — adds its value"],
+    ["t-mult","Mult — boosts total, needs a neighbour"],
+    ["t-chain","Chain — links & scales with group size"],
+    ["t-wild","Wild — copies best neighbour"],
+    ["t-overload","Overload — multiplies everything, once"],
+    ["t-glitch","Glitch — becomes a random board chip"],
+  ];
+  legend.innerHTML = rows.map(([cls,label]) => {
+    const colorVar = {"t-number":"var(--cyan)","t-mult":"var(--magenta)","t-chain":"var(--amber)","t-wild":"var(--violet)","t-overload":"var(--danger)","t-glitch":"#a6ffe0"}[cls];
+    return '<div class="legend-row"><span class="legend-dot" style="background:'+colorVar+'"></span>'+label+'</div>';
+  }).join("");
+}
+
+/* =====================================================================
+   Boot
+===================================================================== */
+function boot(){
+  renderDemoBoard();
+  renderLegend();
+  document.getElementById("daily-date-label").textContent = todaySeedStr() + " · same seed for all players";
+  document.getElementById("lab-cores-label").textContent = META.cores + " cores banked";
+  if (window.claude && typeof window.claude.use === "function"){
+    window.claude.use("db").then(ns => { dbApi = ns; }).catch(()=>{});
+  }
+}
+boot();
+</script>
