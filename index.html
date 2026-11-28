@@ -3,11 +3,86 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Games</title>
-<meta name="description" content="Two self-contained browser games, built from scratch.">
+<meta name="theme-color" content="#0a0e16">
+<title>Makak Studio — original browser games, free to play</title>
+<meta name="description" content="Makak Studio makes original browser games: Highland Command (real-time strategy) and Last Caravan (social deduction), plus experimental prototypes Overclock and Gridlock. Free to play, no install, no account.">
+<link rel="canonical" href="https://www.makakstudio.com/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.makakstudio.com/">
+<meta property="og:site_name" content="Makak Studio">
+<meta property="og:title" content="Makak Studio — original browser games">
+<meta property="og:description" content="Real-time strategy, social deduction, and experimental prototypes — built from scratch, free to play in your browser.">
+<meta property="og:image" content="https://www.makakstudio.com/og.png">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="Makak Studio: independent game studio">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Makak Studio — original browser games">
+<meta name="twitter:description" content="Real-time strategy, social deduction, and experimental prototypes — built from scratch, free to play in your browser.">
+<meta name="twitter:image" content="https://www.makakstudio.com/og.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "Makak Studio",
+  "url": "https://www.makakstudio.com/",
+  "logo": "https://www.makakstudio.com/favicon.svg",
+  "description": "Independent studio making original browser games: real-time strategy, social deduction, and experimental prototypes.",
+  "sameAs": []
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  "itemListElement": [
+    {
+      "@type": "VideoGame",
+      "position": 1,
+      "name": "Highland Command",
+      "url": "https://www.highlandcommand.com/",
+      "genre": "Real-time strategy",
+      "operatingSystem": "Web browser",
+      "applicationCategory": "Game",
+      "description": "Build a base, harvest amberite, command your army and hold the high ground. Free in your browser, no install or account."
+    },
+    {
+      "@type": "VideoGame",
+      "position": 2,
+      "name": "Last Caravan",
+      "url": "https://last-caravan.vercel.app/",
+      "genre": "Social deduction",
+      "operatingSystem": "Web browser",
+      "applicationCategory": "Game",
+      "description": "A browser-first social survival and deduction game, with a pass-the-phone Game Night mode."
+    },
+    {
+      "@type": "VideoGame",
+      "position": 3,
+      "name": "Overclock",
+      "url": "https://www.makakstudio.com/overclock/",
+      "genre": "Roguelike deckbuilder",
+      "operatingSystem": "Web browser",
+      "applicationCategory": "Game",
+      "description": "Place circuit chips on a grid to chain, multiply, and overload your way past an exponentially rising Firewall."
+    },
+    {
+      "@type": "VideoGame",
+      "position": 4,
+      "name": "Gridlock",
+      "url": "https://www.makakstudio.com/gridlock/",
+      "genre": "Open-world sandbox",
+      "operatingSystem": "Web browser",
+      "applicationCategory": "Game",
+      "description": "A low-poly night city, wide open. Drive fast, get out and fight, cause enough chaos and the cops come looking."
+    }
+  ]
+}
+</script>
 <style>
   :root{ --cyan:#4ce0d8; --violet:#a06bff; --text:#e7eefb; --text-dim:#8fa0c2; --line:#26355a; --surface:#121a2b; --bg:#0a0e16; }
   *{box-sizing:border-box;}
@@ -17,40 +92,71 @@
       radial-gradient(ellipse 900px 500px at 15% -10%, #16233f 0%, transparent 60%),
       radial-gradient(ellipse 700px 500px at 100% 0%, #1a1230 0%, transparent 55%),
       var(--bg);
-    padding:64px 24px;
+    padding:64px 24px 80px;
+    line-height:1.5;
   }
-  .wrap{max-width:880px; margin:0 auto;}
+  .wrap{max-width:900px; margin:0 auto;}
   .eyebrow{font-family:'JetBrains Mono',monospace; color:var(--cyan); letter-spacing:.3em; font-size:.72rem; text-transform:uppercase; margin-bottom:14px;}
   h1{font-family:'JetBrains Mono',monospace; font-weight:800; font-size:clamp(2.4rem,6vw,3.6rem); margin:0 0 12px; letter-spacing:-.01em;}
-  p.tag{color:var(--text-dim); max-width:62ch; line-height:1.6; margin:0 0 40px;}
+  p.tag{color:var(--text-dim); max-width:62ch; line-height:1.6; margin:0 0 48px; font-size:1.05rem;}
+  h2.section{font-family:'JetBrains Mono',monospace; font-size:.85rem; text-transform:uppercase; letter-spacing:.16em; color:var(--text-dim); margin:0 0 18px; padding-top:8px; border-top:1px solid var(--line);}
+  section{margin-bottom:44px;}
   .grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:20px;}
   a.card{display:block; text-decoration:none; color:inherit; background:linear-gradient(180deg,var(--surface),#0d1220); border:1px solid var(--line); border-radius:16px; padding:24px; transition:transform .15s,border-color .15s;}
   a.card:hover{transform:translateY(-2px); border-color:var(--cyan);}
   .cardtag{font-family:'JetBrains Mono',monospace; font-size:.68rem; letter-spacing:.1em; text-transform:uppercase; margin-bottom:8px;}
-  .cardname{font-family:'JetBrains Mono',monospace; font-weight:800; font-size:1.6rem; margin-bottom:10px;}
+  .cardname{font-family:'JetBrains Mono',monospace; font-weight:800; font-size:1.5rem; margin:0 0 10px;}
   .carddesc{color:var(--text-dim); font-size:.9rem; line-height:1.55; margin:0 0 18px;}
   .play{font-family:'JetBrains Mono',monospace; font-weight:700; font-size:.8rem; letter-spacing:.04em; text-transform:uppercase;}
+  footer{color:var(--text-dim); font-size:.85rem; border-top:1px solid var(--line); padding-top:24px; margin-top:16px;}
+  footer a{color:var(--cyan); text-decoration:none;}
 </style>
 </head>
 <body>
   <div class="wrap">
-    <div class="eyebrow">Built by Claude</div>
-    <h1>Games</h1>
-    <p class="tag">Two self-contained browser games, built from scratch — no engine, no asset pipeline, no dependencies beyond what loads over HTTPS.</p>
-    <div class="grid">
-      <a class="card" href="/overclock/">
-        <div class="cardtag" style="color:#4ce0d8;">Roguelike deckbuilder</div>
-        <div class="cardname">Overclock</div>
-        <p class="carddesc">Place circuit chips on a grid to chain, multiply, and overload your way past an exponentially rising Firewall. A daily seeded challenge shares a live leaderboard.</p>
-        <span class="play" style="color:#4ce0d8;">Play →</span>
-      </a>
-      <a class="card" href="/gridlock/">
-        <div class="cardtag" style="color:#33e0ff;">Open-world sandbox</div>
-        <div class="cardname">Gridlock</div>
-        <p class="carddesc">A low-poly night city, wide open. Drive fast, get out and fight, cause enough chaos and the cops will come looking. Endless jobs keep pinging your radar.</p>
-        <span class="play" style="color:#33e0ff;">Play →</span>
-      </a>
-    </div>
+    <div class="eyebrow">Independent game studio</div>
+    <h1>Makak Studio</h1>
+    <p class="tag">We build original browser games — no publisher, no app store, no install. Real-time strategy, social deduction, and a couple of experimental sandboxes we built to learn and push what a browser game can do.</p>
+
+    <section aria-labelledby="flagship-h">
+      <h2 class="section" id="flagship-h">Our games</h2>
+      <div class="grid">
+        <a class="card" href="https://www.highlandcommand.com/" rel="noopener">
+          <div class="cardtag" style="color:#8fd97a;">Real-time strategy</div>
+          <h3 class="cardname">Highland Command</h3>
+          <p class="carddesc">Build a base, harvest amberite, train infantry, vehicles and aircraft, command your army and hold the high ground. Plays on phone and desktop.</p>
+          <span class="play" style="color:#8fd97a;">Play free →</span>
+        </a>
+        <a class="card" href="https://last-caravan.vercel.app/" rel="noopener">
+          <div class="cardtag" style="color:#ffb648;">Social deduction</div>
+          <h3 class="cardname">Last Caravan</h3>
+          <p class="carddesc">A fast-start social survival and deduction game, with a readable solo loop and a pass-the-phone Game Night mode for a room full of people.</p>
+          <span class="play" style="color:#ffb648;">Play free →</span>
+        </a>
+      </div>
+    </section>
+
+    <section aria-labelledby="proto-h">
+      <h2 class="section" id="proto-h">Prototypes</h2>
+      <div class="grid">
+        <a class="card" href="/overclock/">
+          <div class="cardtag" style="color:#4ce0d8;">Roguelike deckbuilder</div>
+          <h3 class="cardname">Overclock</h3>
+          <p class="carddesc">Place circuit chips on a grid to chain, multiply, and overload your way past an exponentially rising Firewall. A daily seeded challenge shares a live leaderboard.</p>
+          <span class="play" style="color:#4ce0d8;">Play →</span>
+        </a>
+        <a class="card" href="/gridlock/">
+          <div class="cardtag" style="color:#33e0ff;">Open-world sandbox</div>
+          <h3 class="cardname">Gridlock</h3>
+          <p class="carddesc">A low-poly night city, wide open. Drive fast, get out and fight, cause enough chaos and the cops will come looking. Endless jobs keep pinging your radar.</p>
+          <span class="play" style="color:#33e0ff;">Play →</span>
+        </a>
+      </div>
+    </section>
+
+    <footer>
+      Makak Studio builds games in the browser — original art, original code. <a href="https://www.highlandcommand.com/">Highland Command</a> and <a href="https://last-caravan.vercel.app/">Last Caravan</a> are our flagship titles.
+    </footer>
   </div>
 </body>
 </html>
