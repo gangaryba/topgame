@@ -1,6 +1,6 @@
 # Gridlock
 
-An open-world, low-poly night-city sandbox in the browser. Play it: **games/gridlock/index.html** (open directly — no build step, no dependencies besides Three.js, loaded from a CDN).
+An open-world, low-poly night-city sandbox in the browser. Play it: **gridlock/index.html** (open directly — no build step, no dependencies besides Three.js, loaded from a CDN).
 
 ## Why this game
 
@@ -26,7 +26,7 @@ Beat a Firewall... no wait, wrong game — just don't get taken down. Losing all
 
 ## Playing it
 
-Open `games/gridlock/index.html` in a browser. It loads Three.js r128 from cdnjs and Barlow/Barlow Condensed from Google Fonts over HTTPS; everything else — city generation, physics, AI, audio — is inline vanilla JS, so it runs anywhere with no build step.
+Open `gridlock/index.html` in a browser. It loads Three.js r128 from cdnjs and Barlow/Barlow Condensed from Google Fonts over HTTPS; everything else — city generation, physics, AI, audio — is inline vanilla JS, so it runs anywhere with no build step.
 
 ## Design notes / tuning knobs
 

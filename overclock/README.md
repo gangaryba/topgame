@@ -1,17 +1,17 @@
 # Overclock
 
-A browser roguelike deckbuilder. Play it live: **games/overclock/index.html** (open directly in any browser — no build step, no dependencies).
+A browser roguelike deckbuilder. Play it live: **overclock/index.html** (open directly in any browser — no build step, no dependencies).
 
 ## Why this game
 
-Scanning what actually sells in the current indie/mid-market landscape (Balatro, Vampire Survivors, Slay the Spire, Wordle, Among Us, Stardew Valley) turns up a consistent pattern behind the breakout hits: a **tiny rule set that produces deep emergent combos**, a **run-based loop that resets in minutes**, an **exponentially escalating stakes curve**, and a **built-in reason to compare scores with other people**. The gap in the market isn't "another card roguelike" — those are common now — it's one that nails all four of those simultaneously *and* ships in a browser with zero install friction and a real shared leaderboard, which most of the genre's imitators skip.
+Scanning what actually sells in the current indie/mid-market landscape (Balatro, Vampire Survivors, Slay the Spire, Wordle, Among Us, Stardew Valley) turns up a consistent pattern behind the breakout hits: a **tiny rule set that produces deep emergent combos**, a **run-based loop that resets in minutes**, an **exponentially escalating stakes curve**, and a **built-in reason to compare scores with other people**. The gap in the market isn't "another card roguelike" — those are common now — it's one that nails all four of those simultaneously *and* ships in a browser with zero install friction, which most of the genre's imitators skip.
 
 Overclock is built to hit that gap directly:
 
 - **One rule set, deep combos.** Six chip types (Number, Mult, Chain, Wild, Overload, Glitch) combine on a grid where *placement* matters, not just *which cards you drew* — a spatial layer Balatro doesn't have, which is the game's actual differentiator rather than a reskin.
 - **Sessions under 10 minutes**, structured as 12 antes against an exponentially rising score target ("the Firewall"), so a full run — win or lose — fits a coffee break.
 - **A real meta-progression loop** (the Lab): permanent unlocks purchased with Cores earned per run, giving players a reason to come back after a loss instead of feeling done.
-- **A Daily Challenge with a deterministic seed and a live, shared leaderboard** (via the Artifact `db` capability) — the Wordle/Balatro-seed mechanic that turns a solo score into something worth screenshotting and comparing, which is the single biggest lever for organic, zero-cost virality this genre has.
+- **A Daily Challenge with a deterministic seed** — same board for every player on a given day (the Wordle/Balatro-seed mechanic), so a solo score is still something worth screenshotting and comparing with friends.
 - **Built entirely in HTML/CSS/vanilla JS** — no engine, no asset pipeline, runs anywhere, costs nothing to host, and is trivially embeddable.
 
 ## How to play
@@ -29,9 +29,7 @@ Beat the ante's Firewall target to advance to the shop and buy/upgrade/remove ch
 
 ## Playing it
 
-Open `games/overclock/index.html` directly in a browser — it's fully self-contained (fonts load from Google Fonts CDN over HTTPS; everything else is inline). All core gameplay, the meta-progression Lab, and local high scores work completely offline via `localStorage`.
-
-The **live, shared Daily Challenge leaderboard** requires the Claude Artifact runtime (`window.claude` + the `db` capability), so it only appears when this page is opened through its published Claude Artifact link, not from a plain file/static host. Outside that context the game still runs end-to-end — it just tells you the leaderboard is unavailable and falls back to local-only progress.
+Open `overclock/index.html` directly in a browser — it's fully self-contained (fonts load from Google Fonts CDN over HTTPS; everything else is inline, including all game logic). Clone the repo, open the file, play — no install, no server, no build step. Everything, including the meta-progression Lab and the Daily Challenge, runs entirely offline via `localStorage`; there is no backend and nothing is ever sent anywhere.
 
 ## Design notes / balance levers
 

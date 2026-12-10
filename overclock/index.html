@@ -5,17 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0a0e16">
 <title>Overclock — a roguelike circuit deckbuilder | Makak Studio</title>
-<meta name="description" content="Place circuit chips on a grid to chain, multiply, and overload your way past an exponentially rising Firewall. Free browser roguelike deckbuilder with a daily seeded challenge and live leaderboard.">
+<meta name="description" content="Place circuit chips on a grid to chain, multiply, and overload your way past an exponentially rising Firewall. Free browser roguelike deckbuilder with a daily seeded challenge.">
 <link rel="canonical" href="https://www.makakstudio.com/overclock/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.makakstudio.com/overclock/">
 <meta property="og:site_name" content="Makak Studio">
 <meta property="og:title" content="Overclock — roguelike circuit deckbuilder">
-<meta property="og:description" content="Chain, multiply, and overload your way past an exponentially rising Firewall. Daily seeded challenge, live leaderboard.">
+<meta property="og:description" content="Chain, multiply, and overload your way past an exponentially rising Firewall. Daily seeded challenge, ten minutes a run.">
 <meta property="og:image" content="https://www.makakstudio.com/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Overclock — roguelike circuit deckbuilder">
-<meta name="twitter:description" content="Chain, multiply, and overload your way past an exponentially rising Firewall. Daily seeded challenge, live leaderboard.">
+<meta name="twitter:description" content="Chain, multiply, and overload your way past an exponentially rising Firewall. Daily seeded challenge, ten minutes a run.">
 <meta name="twitter:image" content="https://www.makakstudio.com/og.png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="color-scheme" content="dark">
@@ -331,16 +331,6 @@ button{font-family:inherit;}
 @media(min-width:520px){.results-stats{grid-template-columns:repeat(4,1fr);}}
 .results-stats .stat{width:auto;}
 
-/* ================= LEADERBOARD ================= */
-.lb-tabs{display:flex; gap:8px; margin-bottom:14px;}
-.lb-table{width:100%; border-collapse:collapse; font-size:.85rem;}
-.lb-table th{text-align:left; font-family:var(--font-display); font-size:.65rem; letter-spacing:.08em; text-transform:uppercase; color:var(--text-faint); padding:6px 10px; border-bottom:1px solid var(--line-soft);}
-.lb-table td{padding:8px 10px; border-bottom:1px solid var(--line-soft); font-family:var(--font-display);}
-.lb-table tr:hover td{background:rgba(255,255,255,.02);}
-.lb-table td.rank{color:var(--text-faint); width:36px;}
-.lb-table td.score{color:var(--amber); font-weight:700;}
-.lb-empty{color:var(--text-faint); padding:20px; text-align:center; font-size:.85rem;}
-
 /* ================= LAB ================= */
 .lab-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:14px;}
 .lab-card{background:var(--surface-2); border:1px solid var(--line); border-radius:13px; padding:16px; display:flex; flex-direction:column; gap:10px;}
@@ -421,7 +411,6 @@ button{font-family:inherit;}
           <button class="btn btn-primary" id="btn-new-run">New Run <small>build a deck, breach the core</small></button>
           <button class="btn" id="btn-daily">Daily Challenge <small id="daily-date-label">same seed, everyone</small></button>
           <button class="btn" id="btn-lab">The Lab <small id="lab-cores-label">spend Cores on unlocks</small></button>
-          <button class="btn" id="btn-leaderboard">Leaderboard <small>global daily standings</small></button>
         </div>
         <div class="menu-foot">
           <a id="btn-howto">How to play</a>
@@ -461,10 +450,6 @@ button{font-family:inherit;}
         <div class="setup-row">
           <label>Starting deck</label>
           <div class="pill-group" id="setup-deck"></div>
-        </div>
-        <div class="setup-row" id="setup-name-row">
-          <label>Callsign (shown on leaderboards)</label>
-          <input class="name-input" id="setup-name" maxlength="16" placeholder="ANON">
         </div>
         <button class="btn btn-primary btn-block" id="btn-begin">Begin Run →</button>
       </div>
@@ -580,28 +565,10 @@ button{font-family:inherit;}
           <div class="stat"><span class="k">Best Combo</span><span class="v mono" id="res-combo">0</span></div>
           <div class="stat"><span class="k">Cores Earned</span><span class="v mono" id="res-cores">0</span></div>
         </div>
-        <div id="results-submit" hidden style="margin-bottom:14px;">
-          <input class="name-input" id="results-name" maxlength="16" placeholder="ANON" style="margin-bottom:8px;">
-          <button class="btn btn-primary btn-block" id="btn-submit-score">Submit to Daily Leaderboard</button>
-        </div>
         <div style="display:flex; gap:10px;">
           <button class="btn btn-block" id="btn-results-menu">Menu</button>
           <button class="btn btn-primary btn-block" id="btn-results-retry">Play Again</button>
         </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ============ LEADERBOARD ============ -->
-  <div class="overlay" id="modal-leaderboard" hidden>
-    <div class="panel" style="max-width:520px; width:100%;">
-      <div class="panel-head"><h2>Leaderboard</h2><button class="close-x" data-close="modal-leaderboard">✕</button></div>
-      <div class="panel-body">
-        <div class="lb-tabs">
-          <button class="pill active" data-lbtab="daily">Today's Challenge</button>
-          <button class="pill" data-lbtab="alltime">All-Time</button>
-        </div>
-        <div id="lb-content"><div class="lb-empty">Loading…</div></div>
       </div>
     </div>
   </div>
@@ -748,7 +715,7 @@ function loadMeta(){
 }
 function defaultMeta(){
   return {
-    cores:0, bestAnte:0, bestScore:0, name:"",
+    cores:0, bestAnte:0, bestScore:0,
     unlocks:{ board6:false, chainStarter:false, overloadAccess:false, glitchAccess:false }
   };
 }
@@ -760,7 +727,6 @@ let META = loadMeta();
 ===================================================================== */
 const ANTE_MAX = 12;
 let G = null; // active run state
-let dbApi = null; // claude.use('db') namespace, or null
 
 function firewallTarget(ante){
   const raw = 18 * Math.pow(1.33, ante-1);
@@ -1074,14 +1040,6 @@ function endRun(cleared, lastScore){
   document.getElementById("res-combo").textContent = G.stats.bestCombo.toLocaleString();
   document.getElementById("res-cores").textContent = "+" + cores;
 
-  const submitWrap = document.getElementById("results-submit");
-  if (G.daily){
-    submitWrap.hidden = false;
-    document.getElementById("results-name").value = META.name || "";
-    window.__pendingSubmit = { score:lastScore, ante:anteReached, seed:G.dateSeed };
-  } else {
-    submitWrap.hidden = true;
-  }
   showScreen("screen-results");
 }
 
@@ -1466,7 +1424,6 @@ document.getElementById("btn-reset-meta").addEventListener("click", () => {
   }
 });
 document.getElementById("btn-lab").addEventListener("click", openLab);
-document.getElementById("btn-leaderboard").addEventListener("click", () => { openLeaderboard("daily"); });
 document.getElementById("btn-quit").addEventListener("click", () => {
   if (confirm("Quit this run? Progress in this run will be lost.")){ G = null; showScreen("screen-menu"); }
 });
@@ -1489,7 +1446,6 @@ document.getElementById("btn-daily").addEventListener("click", () => {
 });
 function openSetup(){
   document.getElementById("setup-title").textContent = pendingSetup.daily ? "Daily Challenge — " + pendingSetup.seed : "New Run";
-  document.getElementById("setup-name-row").hidden = !pendingSetup.daily;
   const boardWrap = document.getElementById("setup-board");
   const deckWrap = document.getElementById("setup-deck");
   boardWrap.innerHTML = ""; deckWrap.innerHTML = "";
@@ -1517,12 +1473,7 @@ function openSetup(){
     });
     deckWrap.appendChild(p);
   });
-  document.getElementById("setup-name").value = META.name || "";
   document.getElementById("btn-begin").onclick = () => {
-    if (pendingSetup.daily){
-      const nm = document.getElementById("setup-name").value.trim().slice(0,16);
-      if (nm){ META.name = nm; saveMeta(); }
-    }
     hideModal("modal-setup");
     startRun({ daily: pendingSetup.daily, seed: pendingSetup.seed, boardSize: chosenBoard, chainStarter: chosenChainStarter });
   };
@@ -1562,55 +1513,6 @@ function openLab(){
   document.getElementById("lab-cores-label").textContent = META.cores + " cores banked";
   showModal("modal-lab");
 }
-
-/* -------- leaderboard -------- */
-async function openLeaderboard(tab){
-  showModal("modal-leaderboard");
-  document.querySelectorAll("[data-lbtab]").forEach(b => b.classList.toggle("active", b.dataset.lbtab===tab));
-  const content = document.getElementById("lb-content");
-  content.innerHTML = '<div class="lb-empty">Loading…</div>';
-  if (!dbApi){ content.innerHTML = '<div class="lb-empty">Leaderboard unavailable in this view.<br>Play locally — your Cores and unlocks still save to this browser.</div>'; return; }
-  try{
-    let q;
-    if (tab === "daily"){
-      q = dbApi.collection("scores").where("seed","==",todaySeedStr()).orderBy("score","desc").limit(10);
-    } else {
-      q = dbApi.collection("scores").orderBy("score","desc").limit(10);
-    }
-    const snap = await q.get();
-    if (snap.empty){ content.innerHTML = '<div class="lb-empty">No runs submitted yet' + (tab==="daily" ? " today" : "") + '. Be the first.</div>'; return; }
-    let rows = "";
-    snap.docs.forEach((d,i) => {
-      const data = d.data();
-      rows += '<tr><td class="rank">'+(i+1)+'</td><td>'+escapeHtml(data.name||"ANON")+'</td><td>'+(data.ante||"—")+'</td><td class="score">'+(Number(data.score)||0).toLocaleString()+'</td></tr>';
-    });
-    content.innerHTML = '<table class="lb-table"><thead><tr><th>#</th><th>Callsign</th><th>Ante</th><th>Score</th></tr></thead><tbody>'+rows+'</tbody></table>';
-  }catch(e){
-    content.innerHTML = '<div class="lb-empty">Could not load leaderboard right now.</div>';
-  }
-}
-document.querySelectorAll("[data-lbtab]").forEach(b => b.addEventListener("click", () => openLeaderboard(b.dataset.lbtab)));
-function escapeHtml(s){ return String(s).replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
-
-document.getElementById("btn-submit-score").addEventListener("click", async () => {
-  const nm = document.getElementById("results-name").value.trim().slice(0,16) || "ANON";
-  META.name = nm; saveMeta();
-  const btn = document.getElementById("btn-submit-score");
-  btn.disabled = true; btn.textContent = "Submitting…";
-  const payload = window.__pendingSubmit;
-  if (dbApi && payload){
-    try{
-      await dbApi.collection("scores").add({ name: nm, score: payload.score, ante: payload.ante, seed: payload.seed, ts: Date.now() });
-      btn.textContent = "Submitted ✓";
-      toast("Score submitted to today's leaderboard.");
-    }catch(e){
-      btn.textContent = "Submit failed — retry?";
-      btn.disabled = false;
-    }
-  } else {
-    btn.textContent = "Leaderboard unavailable";
-  }
-});
 
 /* =====================================================================
    Demo board on menu (decorative, non-interactive)
@@ -1659,9 +1561,6 @@ function boot(){
   renderLegend();
   document.getElementById("daily-date-label").textContent = todaySeedStr() + " · same seed for all players";
   document.getElementById("lab-cores-label").textContent = META.cores + " cores banked";
-  if (window.claude && typeof window.claude.use === "function"){
-    window.claude.use("db").then(ns => { dbApi = ns; }).catch(()=>{});
-  }
 }
 boot();
 </script>
