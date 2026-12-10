@@ -578,12 +578,14 @@ button{font-family:inherit;}
     <div class="panel" style="max-width:760px; width:100%;">
       <div class="panel-head">
         <h2>The Lab</h2>
-        <div class="stat" style="width:auto;"><span class="k">Cores</span><span class="v mono" id="lab-cores">0</span></div>
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div class="stat" style="width:auto;"><span class="k">Cores</span><span class="v mono" id="lab-cores">0</span></div>
+          <button class="close-x" data-close="modal-lab">✕</button>
+        </div>
       </div>
       <div class="panel-body">
         <p style="color:var(--text-dim); margin-top:0;">Cores persist between runs, earned from ante depth and score. Spend them on permanent unlocks.</p>
         <div class="lab-grid" id="lab-grid"></div>
-        <button class="close-x" data-close="modal-lab" style="display:none;"></button>
       </div>
     </div>
   </div>
@@ -619,15 +621,20 @@ button{font-family:inherit;}
 /* =====================================================================
    OVERCLOCK — deterministic RNG
 ===================================================================== */
-function mulberry32(seed){
-  let a = seed >>> 0;
-  return function(){
+function mulberry32(seed, rawState){
+  let a = rawState !== undefined ? rawState : (seed >>> 0);
+  const fn = function(){
     a |= 0; a = (a + 0x6D2B79F5) | 0;
     let t = Math.imul(a ^ (a >>> 15), 1 | a);
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
+  fn.getState = () => a;
+  return fn;
 }
+// A clone shares the upcoming random draws without consuming them from the original —
+// used so the live-score preview matches what Execute will actually roll (see renderLive).
+function cloneRng(rng){ return mulberry32(0, rng.getState()); }
 function hashSeed(str){
   let h = 1779033703 ^ str.length;
   for (let i = 0; i < str.length; i++){
@@ -1089,9 +1096,15 @@ function renderShop(){
   const grid = document.getElementById("shop-grid");
   grid.innerHTML = "";
   currentShopOffers.forEach((defId, i) => {
-    const d = CHIP_DEFS[defId];
     const card = document.createElement("div");
     card.className = "shop-card";
+    if (defId === null){
+      card.style.opacity = .25; card.style.pointerEvents = "none";
+      card.innerHTML = '<div class="name">Sold</div>';
+      grid.appendChild(card);
+      return;
+    }
+    const d = CHIP_DEFS[defId];
     card.innerHTML =
       '<div class="rarity rarity-'+d.rarity+'">'+d.rarity+'</div>' +
       chipHTML({defId, level:1}) +
@@ -1121,9 +1134,6 @@ function buyChip(defId, offerIndex){
   logMsg("Acquired " + d.name + ".", "hit");
   playTone(500,0.08,"sine",0.05);
   renderShop();
-  // grey out bought slot visually by re-render minus it
-  const grid = document.getElementById("shop-grid").children[offerIndex];
-  if (grid){ grid.style.opacity = .25; grid.style.pointerEvents = "none"; grid.querySelector("button").textContent = "Sold"; }
 }
 document.getElementById("btn-reroll").addEventListener("click", () => {
   if (G.bits < G.shopRerollCost) return;
@@ -1287,7 +1297,7 @@ function renderHand(){
   });
 }
 function renderLive(){
-  const r = computeScore(G.board, G.boardSize, mulberry32(1)); // preview rng deterministic-ish, glitch preview ok
+  const r = computeScore(G.board, G.boardSize, cloneRng(G.rng)); // same upcoming draws as a real Execute right now
   const target = firewallTarget(G.ante);
   document.getElementById("hud-live-score").textContent = r.total.toLocaleString();
   const pct = Math.min(100, (r.total/target)*100);

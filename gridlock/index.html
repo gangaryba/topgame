@@ -441,13 +441,13 @@ function resolveBuildingCollision(pos, radius) {
       const d2 = dx * dx + dz * dz;
       if (d2 < radius * radius) {
         const d = Math.sqrt(d2) || 0.001;
-        const push = radius - d;
+        const push = (radius - d) + 0.4; // clear past the boundary so throttle doesn't instantly re-collide next frame
         pos.x += (dx / d) * push; pos.z += (dz / d) * push;
-        return true;
+        return Math.atan2(dx, dz); // heading pointing straight away from the wall
       }
     }
   }
-  return false;
+  return null;
 }
 function randomOpenPoint(marginFromPlayer) {
   for (let tries = 0; tries < 60; tries++) {
@@ -623,8 +623,11 @@ function updateCarPhysics(carGroup, tuning, throttle, brake, steer, dt) {
   const oldX = carGroup.position.x, oldZ = carGroup.position.z;
   carGroup.position.x += fx * u.speed * dt;
   carGroup.position.z += fz * u.speed * dt;
-  const hit = resolveBuildingCollision(carGroup.position, tuning.radius);
-  if (hit) { u.speed *= 0.35; }
+  const hitAngle = resolveBuildingCollision(carGroup.position, tuning.radius);
+  if (hitAngle !== null) {
+    u.speed *= 0.1; // a head-on hit should absorb most of the speed, not idle-stall against the wall
+    u.heading += shortestAngle(u.heading, hitAngle) * 0.4; // glance off instead of butting straight back in forever
+  }
   carGroup.position.x = clamp(carGroup.position.x, -CITY_HALF, CITY_HALF);
   carGroup.position.z = clamp(carGroup.position.z, -CITY_HALF, CITY_HALF);
   carGroup.rotation.y = u.heading;
